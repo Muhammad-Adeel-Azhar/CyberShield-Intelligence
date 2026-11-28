@@ -1,0 +1,70 @@
+{
+  "built_at_utc": "2026-11-20T12:18:44.792279+00:00",
+  "versions": {
+    "python": "3.15.2",
+    "scikit_learn": "1.9.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scipy": "1.18.1"
+  },
+  "note": "Load with the same scikit-learn version. Inputs are the 162 columns made by preprocessor.joblib.",
+  "files": [
+    {
+      "file": "decision_tree.joblib",
+      "what": "Decision Tree (tuned)",
+      "how_to_use": "predict_proba(X)[:, 1] on the 162 preprocessed columns as float32; decision threshold 0.91167 (validation-tuned) or predict()",
+      "size_mb": 0.03,
+      "sha256": "08c002800b5866f4031031f43b67b721dbae8a438b1fe270c2bdb8039a179b11"
+    },
+    {
+      "file": "knn.joblib",
+      "what": "kNN (tuned, stores the training rows)",
+      "how_to_use": "predict_proba(X)[:, 1] on the 162 preprocessed columns (sparse is fine); decision threshold 0.04110 (validation-tuned)",
+      "size_mb": 2.0,
+      "sha256": "ee2c3400724e173f3a657ca3cf7b484102a0e588f90b5cc8e24e4e4228058fca"
+    },
+    {
+      "file": "kmeans_k4.joblib",
+      "what": "K-Means, k=4 (fitted on the 20,000-row training sample)",
+      "how_to_use": "predict(X) assigns new preprocessed rows to the nearest of the saved centroids",
+      "size_mb": 0.09,
+      "sha256": "7fcb28df199919dac03b4683613664a25c9accc82aeb469eb0375b12474e092c"
+    },
+    {
+      "file": "dbscan_result.npz",
+      "what": "DBSCAN result (eps=1.636, min_samples=50) on the same sample",
+      "how_to_use": "np.load(...): cve_id, labels (-1 = noise), core_sample_indices",
+      "size_mb": 0.11,
+      "sha256": "3ed29314d1452ba3191e430b2fb9e933670e8e3524453ebe5c3f9f120adb7a35"
+    },
+    {
+      "file": "preprocessor.joblib",
+      "what": "Preprocessing pipeline (Day 2, fitted on 2016-2022)",
+      "how_to_use": "transform(df[numeric + categorical columns]) gives the 162 model input columns",
+      "size_mb": 0.02,
+      "sha256": "a55a7ad62743a5eba37904e797c6d393f4e450a1ed8c1ae7c178c2a65fae4373"
+    }
+  ],
+  "checks": [
+    {
+      "check": "Decision Tree: reloaded model gives the same test scores as the evaluation run",
+      "passed": true,
+      "detail": "max difference 0.00e+00"
+    },
+    {
+      "check": "kNN: reloaded model vs evaluation run on 2,000 random test rows",
+      "passed": true,
+      "detail": "(pass = same decision on 99.5%+; tiny differences come from ties between equally distant neighbours) max score difference 9.44e-03, 0.15% of rows differ by more than 1e-6, same tuned-threshold decision on 100.00% of rows"
+    },
+    {
+      "check": "K-Means: refit reproduces the inertia of the clustering run",
+      "passed": true,
+      "detail": "inertia 106,423.9 vs saved 106,423.9"
+    },
+    {
+      "check": "DBSCAN: refit reproduces clusters / noise / core points of the clustering run",
+      "passed": true,
+      "detail": "now (10, 3160, 14000), saved (10, 3160, 14000)"
+    }
+  ]
+}

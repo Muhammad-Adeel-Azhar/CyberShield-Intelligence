@@ -1,0 +1,43 @@
+{
+    "built_at_utc": "2026-11-27T11:57:52.801967+00:00",
+    "model": "AdaBoostClassifier",
+    "training_period": "2016-2022",
+    "validation_period": "2023",
+    "test_period": "2024",
+    "test_set_used": false,
+    "selection_rule": "highest validation average precision",
+    "random_state": 42,
+    "class_weighting": "balanced sample weights",
+    "grid": {
+        "n_estimators": [
+            50,
+            100
+        ],
+        "learning_rate": [
+            0.5,
+            1.0
+        ],
+        "weak_tree_depth": 1,
+        "min_samples_leaf": 20
+    },
+    "selected": {
+        "n_estimators": 100,
+        "learning_rate": 1.0,
+        "weak_tree_depth": 1,
+        "min_samples_leaf": 20,
+        "class_weighting": "balanced sample weights",
+        "train_seconds": 7.59,
+        "train_avg_precision": 0.02719,
+        "accuracy": 0.70855,
+        "precision_at_0.5": 0.0121,
+        "recall_at_0.5": 0.6145,
+        "f1_at_0.5": 0.0237,
+        "avg_precision": 0.0213,
+        "roc_auc": 0.7554,
+        "best_f1": 0.059,
+        "best_f1_threshold": 0.56845,
+        "best_f1_precision": 0.0367,
+        "best_f1_recall": 0.1506
+    },
+    "model_path": "models/adaboost.joblib"
+}

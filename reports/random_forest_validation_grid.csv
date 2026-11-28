@@ -1,0 +1,5 @@
+max_depth,min_samples_leaf,n_estimators,class_weight,train_seconds,train_avg_precision,accuracy,precision_at_0.5,recall_at_0.5,f1_at_0.5,avg_precision,roc_auc,best_f1,best_f1_threshold,best_f1_precision,best_f1_recall
+12,10,100,balanced_subsample,11.28,0.07277,0.70023,0.0136,0.7108,0.0266,0.0289,0.7745,0.0704,0.69458,0.0487,0.1265
+12,50,100,balanced_subsample,9.81,0.05357,0.69672,0.0136,0.7229,0.0267,0.0275,0.7785,0.0765,0.70695,0.0512,0.1506
+20,10,100,balanced_subsample,18.97,0.10052,0.80441,0.0181,0.6205,0.0353,0.0268,0.7772,0.0649,0.70834,0.0413,0.1506
+20,50,100,balanced_subsample,13.37,0.06475,0.76554,0.0163,0.6687,0.0318,0.0245,0.784,0.0663,0.72055,0.0417,0.1627

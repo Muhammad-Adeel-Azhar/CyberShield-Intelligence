@@ -1,0 +1,5 @@
+n_estimators,learning_rate,weak_tree_depth,min_samples_leaf,class_weighting,train_seconds,train_avg_precision,accuracy,precision_at_0.5,recall_at_0.5,f1_at_0.5,avg_precision,roc_auc,best_f1,best_f1_threshold,best_f1_precision,best_f1_recall
+100,1.0,1,20,balanced sample weights,7.59,0.02719,0.70855,0.0121,0.6145,0.0237,0.0213,0.7554,0.059,0.56845,0.0367,0.1506
+100,0.5,1,20,balanced sample weights,7.52,0.02347,0.66073,0.0115,0.6807,0.0226,0.0188,0.7537,0.0537,0.61675,0.0356,0.1084
+50,1.0,1,20,balanced sample weights,3.87,0.02376,0.67836,0.0118,0.6627,0.0232,0.018,0.7508,0.0559,0.60822,0.0394,0.0964
+50,0.5,1,20,balanced sample weights,4.13,0.02101,0.6448,0.0111,0.6867,0.0218,0.0171,0.7405,0.0497,0.64599,0.0322,0.1084

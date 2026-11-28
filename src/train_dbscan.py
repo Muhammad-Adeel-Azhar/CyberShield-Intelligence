@@ -1,10 +1,4 @@
-"""Day 3, Part C, Algorithm 2: DBSCAN on the same 20,000-row sample and the same features as K-Means. is_kev is NEVER an input.
-
-Stage 1:  python -m src.train_dbscan
-          -> k-distance diagnostics and an eps x min_samples grid (labels are not used at all)
-Stage 2:  python -m src.train_dbscan --eps 1.2 --min-samples 10
-          -> final DBSCAN with the chosen settings: clusters, noise, ARI/NMI, PCA plot
-"""
+"""Day 3, Part C, Algorithm 2: DBSCAN on the same 20,000-row sample and the same features as K-Means. is_kev is NEVER an input."""
 import argparse
 import json
 from datetime import datetime, timezone

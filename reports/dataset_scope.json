@@ -1,0 +1,19 @@
+{
+  "full_rows": 407639,
+  "full_kev": 1782,
+  "full_year_min": 1988,
+  "full_year_max": 2026,
+  "missing_year_rows": 0,
+  "pre2016_rows": 73508,
+  "pre2016_kev": 198,
+  "from2016_rows": 334131,
+  "from2016_kev": 1584,
+  "from2016_not_in_model_rows": 13042,
+  "from2016_not_in_model_kev": 0,
+  "from2016_without_v3_rows": 13042,
+  "from2016_without_v3_kev": 0,
+  "exclusion_matches_missing_v3": true,
+  "model_rows": 321089,
+  "model_kev": 1584,
+  "model_ids_not_in_full": 0
+}

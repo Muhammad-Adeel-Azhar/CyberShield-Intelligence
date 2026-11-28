@@ -1,8 +1,4 @@
-"""Day 3, Part C, Algorithm 1: K-Means on the preprocessed features. is_kev is NEVER an input.
-
-Stage 1:  python -m src.train_kmeans            -> elbow + silhouette for k = 2..15 (labels are not used at all)
-Stage 2:  python -m src.train_kmeans --k 6      -> final K-Means with the chosen k, cluster profiles, ARI/NMI, PCA plot
-"""
+"""Day 3, Part C, Algorithm 1: K-Means on the preprocessed features. is_kev is NEVER an input."""
 import argparse
 import json
 from datetime import datetime, timezone

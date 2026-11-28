@@ -1,0 +1,7 @@
+validation_rank,model,avg_precision,roc_auc,best_f1,best_f1_threshold,best_f1_precision,best_f1_recall,train_seconds,train_avg_precision,selected_configuration
+1,kNN,0.0336,0.7145,0.0729,0.0411,0.0475,0.1566,,,"{'weights': 'distance', 'k': '101'}"
+2,Random Forest,0.0289,0.7745,0.0704,0.69458,0.0487,0.1265,11.28,0.07277,"{'max_depth': '12', 'min_samples_leaf': '10', 'n_estimators': '100', 'class_weight': 'balanced_subsample'}"
+3,Gradient Boosting,0.0248,0.7773,0.0668,0.75089,0.0454,0.1265,2.41,0.04325,"{'max_depth': '3', 'learning_rate': '0.1', 'n_estimators': '80', 'min_samples_leaf': '50', 'class_weighting': 'balanced sample weights'}"
+4,Decision Tree,0.0234,0.6733,0.0625,0.91167,0.0738,0.0542,,0.0451,"{'max_depth': '12.0', 'min_samples_leaf': '50', 'class_weight': 'balanced'}"
+5,MLP,0.0218,0.7533,0.0688,0.90978,0.0613,0.0783,9.9,0.0763,"{'hidden_layer_sizes': '(64, 32)', 'alpha': '0.001'}"
+6,AdaBoost,0.0213,0.7554,0.059,0.56845,0.0367,0.1506,7.59,0.02719,"{'n_estimators': '100', 'learning_rate': '1.0', 'weak_tree_depth': '1', 'min_samples_leaf': '20', 'class_weighting': 'balanced sample weights'}"
