@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -110,7 +109,7 @@ const modules = [
   {
     id: "predictions",
     number: "02",
-    title: "AI Prediction Engine",
+    title: "ML Prediction Engine",
     description:
       "Review the machine-learning classification workflow and prediction outputs.",
     icon: BrainCircuit,
@@ -340,7 +339,6 @@ function LoadingPanel() {
 export default function DashboardPage() {
   const router = useRouter();
 
-  const [searchQuery, setSearchQuery] = useState("");
   const [dashboardData, setDashboardData] =
     useState<DashboardData | null>(null);
 
@@ -500,8 +498,6 @@ export default function DashboardPage() {
   return (
     <WorkspaceShell
       title="Executive Dashboard"
-      searchValue={searchQuery}
-      onSearchChange={setSearchQuery}
     >
       <div className="mx-auto max-w-[1600px] px-4 pb-10 pt-7 sm:px-7 lg:px-10 lg:pt-9">
 
@@ -524,7 +520,7 @@ export default function DashboardPage() {
                 ? "CONNECTING TO API"
                 : apiError
                   ? "DATA SOURCE UNAVAILABLE"
-                  : "LIVE API CONNECTION"}
+                  : "API CONNECTED"}
             </span>
           </div>
 
@@ -604,7 +600,7 @@ export default function DashboardPage() {
                   <Sparkles size={12} className="text-cyan-300" />
 
                   <span className="text-[9px] font-semibold tracking-[0.2em] text-cyan-200">
-                    AI-POWERED CYBERSECURITY RESEARCH
+                    ML-POWERED CYBERSECURITY RESEARCH
                   </span>
                 </div>
 

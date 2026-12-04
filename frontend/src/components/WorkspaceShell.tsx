@@ -110,7 +110,7 @@ export default function WorkspaceShell({
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-6">
-            <p className="mb-3 px-3 text-[9px] font-semibold tracking-[0.23em] text-slate-600">WORKSPACE MODULES</p>
+            <p className="mb-3 px-3 text-[10px] font-semibold tracking-[0.23em] text-slate-500">WORKSPACE MODULES</p>
             <nav className="space-y-1">
               {navigation.map((item, index) => {
                 const Icon = item.icon;
@@ -123,29 +123,29 @@ export default function WorkspaceShell({
                     className={`group relative flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2.5 transition-all duration-200 ${
                       selected
                         ? "border border-cyan-300/[0.13] bg-gradient-to-r from-cyan-400/[0.13] to-blue-500/[0.055] text-cyan-200 shadow-[inset_2px_0_0_#54e7f6]"
-                        : "border border-transparent text-slate-500 hover:bg-white/[0.035] hover:text-slate-200"
+                        : "border border-transparent text-slate-400 hover:bg-white/[0.035] hover:text-slate-100"
                     }`}
                   >
-                    <Icon size={16} className={selected ? "shrink-0 text-cyan-300" : "shrink-0 text-slate-500 group-hover:text-cyan-300"} />
-                    <span className="text-[11px] font-medium leading-4">{item.label}</span>
+                    <Icon size={16} className={selected ? "shrink-0 text-cyan-300" : "shrink-0 text-slate-400 group-hover:text-cyan-300"} />
+                    <span className="text-[12.5px] font-medium leading-4">{item.label}</span>
                     {selected && <ChevronRight size={13} className="ml-auto shrink-0 text-cyan-300/70" />}
-                    {!selected && <span className="ml-auto text-[9px] text-slate-700">{String(index + 1).padStart(2, "0")}</span>}
+                    {!selected && <span className="ml-auto text-[10px] text-slate-500">{String(index + 1).padStart(2, "0")}</span>}
                   </Link>
                 );
               })}
             </nav>
 
             <div className="mt-7 border-t border-white/[0.06] pt-5">
-              <p className="mb-3 px-3 text-[9px] font-semibold tracking-[0.23em] text-slate-600">RESEARCH ENVIRONMENT</p>
+              <p className="mb-3 px-3 text-[10px] font-semibold tracking-[0.23em] text-slate-500">RESEARCH ENVIRONMENT</p>
               <div className="space-y-1 px-3">
-                <div className="flex items-center gap-3 py-2 text-slate-500">
-                  <Database size={15} /><span className="text-[11px]">CVE research dataset</span>
+                <div className="flex items-center gap-3 py-2 text-slate-400">
+                  <Database size={15} /><span className="text-[12px]">CVE research dataset</span>
                 </div>
-                <div className="flex items-center gap-3 py-2 text-slate-500">
-                  <Workflow size={15} /><span className="text-[11px]">Model evaluation pipeline</span>
+                <div className="flex items-center gap-3 py-2 text-slate-400">
+                  <Workflow size={15} /><span className="text-[12px]">Model evaluation pipeline</span>
                 </div>
-                <div className="flex items-center gap-3 py-2 text-slate-500">
-                  <Command size={15} /><span className="text-[11px]">Offline research workspace</span>
+                <div className="flex items-center gap-3 py-2 text-slate-400">
+                  <Command size={15} /><span className="text-[12px]">Historical research workspace</span>
                 </div>
               </div>
             </div>
@@ -161,12 +161,12 @@ export default function WorkspaceShell({
               <p className="relative mt-2 text-[10px] leading-5 text-slate-400">Historical vulnerability analysis and model evaluation.</p>
               <div className="relative mt-3 flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                <span className="text-[9px] font-medium tracking-[0.12em] text-slate-500">OFFLINE ENVIRONMENT</span>
+                <span className="text-[9px] font-medium tracking-[0.12em] text-slate-500">HISTORICAL DATASET</span>
               </div>
             </div>
             <div className="mt-4 flex items-center justify-between px-1">
-              <span className="text-[9px] tracking-[0.12em] text-slate-600">CYBERSHIELD · v1.0</span>
-              <Fingerprint size={13} className="text-slate-700" />
+              <span className="text-[10px] tracking-[0.12em] text-slate-500">CYBERSHIELD · v1.0</span>
+              <Fingerprint size={13} className="text-slate-500" />
             </div>
           </div>
         </aside>
@@ -183,7 +183,7 @@ export default function WorkspaceShell({
                 <Menu size={18} />
               </button>
               <div className="min-w-0">
-                <div className="flex items-center gap-2 text-[10px] text-slate-500">
+                <div className="flex items-center gap-2 text-[11px] text-slate-400">
                   <span>Workspace</span><ChevronRight size={11} /><span className="truncate text-slate-300">{title}</span>
                 </div>
                 <h1 className="mt-1 truncate text-sm font-semibold tracking-wide text-white sm:text-base">{title}</h1>
@@ -204,7 +204,7 @@ export default function WorkspaceShell({
               )}
               <div className="hidden items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2 sm:flex">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                <span className="text-[10px] font-medium text-slate-400">Offline research</span>
+                <span className="text-[10px] font-medium text-slate-400">Historical dataset</span>
               </div>
               <div className="relative">
                 <button

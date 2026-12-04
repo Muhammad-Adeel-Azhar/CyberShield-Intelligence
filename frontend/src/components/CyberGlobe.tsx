@@ -47,25 +47,26 @@ function Atmosphere() {
             gl_Position = projectionMatrix * mvPosition;
           }
         `}
-        fragmentShader={`
+                fragmentShader={`
           varying vec3 vNormal;
           varying vec3 vViewPosition;
 
           void main() {
-            float rim = 1.0 - max(
-              dot(normalize(vNormal), normalize(vViewPosition)),
-              0.0
+            float facing = clamp(
+              -dot(normalize(vNormal), normalize(vViewPosition)),
+              0.0,
+              1.0
             );
 
-            float glow = pow(rim, 3.0);
+            float intensity = pow(smoothstep(0.0, 0.40, facing), 1.6);
 
             vec3 color = mix(
               vec3(0.04, 0.30, 0.95),
               vec3(0.12, 0.90, 1.0),
-              pow(rim, 1.8)
+              intensity
             );
 
-            gl_FragColor = vec4(color, glow * 1.8);
+            gl_FragColor = vec4(color, intensity * 0.75);
           }
         `}
       />
