@@ -1,0 +1,63 @@
+{
+  "evaluation_type": "subsequent_historical_six_model_comparison",
+  "test_year": 2024,
+  "test_rows": 39629,
+  "test_kev": 161,
+  "historical_test_access_acknowledged": true,
+  "threshold_source": "reports\\validation_monitoring_metadata.json",
+  "threshold_selection_year": 2023,
+  "models": [
+    "kNN",
+    "Decision Tree",
+    "Random Forest",
+    "Gradient Boosting",
+    "AdaBoost",
+    "MLP"
+  ],
+  "thresholds": {
+    "kNN": 0.04110099747776985,
+    "Decision Tree": 0.9116730093955994,
+    "Random Forest": 0.6945779323577881,
+    "Gradient Boosting": 0.7508875727653503,
+    "AdaBoost": 0.5684453845024109,
+    "MLP": 0.9097841382026672
+  },
+  "ranking": [
+    {
+      "model": "kNN",
+      "average_precision": 0.025152580170317657,
+      "roc_auc": 0.7322389330895945,
+      "validation_threshold": 0.04110099747776985
+    },
+    {
+      "model": "Decision Tree",
+      "average_precision": 0.013300737229750368,
+      "roc_auc": 0.6887040967853824,
+      "validation_threshold": 0.9116730093955994
+    },
+    {
+      "model": "Random Forest",
+      "average_precision": 0.018758763160187483,
+      "roc_auc": 0.8092624923910368,
+      "validation_threshold": 0.6945779323577881
+    },
+    {
+      "model": "Gradient Boosting",
+      "average_precision": 0.020935638985062552,
+      "roc_auc": 0.8174162006865221,
+      "validation_threshold": 0.7508875727653503
+    },
+    {
+      "model": "AdaBoost",
+      "average_precision": 0.017765189177515683,
+      "roc_auc": 0.790593385820229,
+      "validation_threshold": 0.5684453845024109
+    },
+    {
+      "model": "MLP",
+      "average_precision": 0.02527462468320799,
+      "roc_auc": 0.7653464210647575,
+      "validation_threshold": 0.9097841382026672
+    }
+  ]
+}

@@ -60,21 +60,25 @@ function parseCSV(csv: string): Record<string, string>[] {
     );
 }
 
+async function loadCSV(filename: string) {
+  const csvPath = path.resolve(
+    process.cwd(),
+    "..",
+    "reports",
+    filename
+  );
+
+  const csv = await readFile(csvPath, "utf-8");
+  return parseCSV(csv);
+}
+
 export async function GET() {
   try {
-    const csvPath = path.resolve(
-      process.cwd(),
-      "..",
-      "reports",
-      "model_comparison_validation.csv"
-    );
-
-    const csv = await readFile(csvPath, "utf-8");
-    const rows = parseCSV(csv);
+    const rows = await loadCSV("model_comparison_validation.csv");
 
     if (rows.length === 0) {
       return NextResponse.json(
-        { error: "The model comparison CSV contains no result rows." },
+        { error: "The validation comparison CSV contains no result rows." },
         { status: 404 }
       );
     }
@@ -91,7 +95,7 @@ export async function GET() {
     return NextResponse.json(
       {
         error:
-          "Unable to load model comparison results. Check that reports/model_comparison_validation.csv exists.",
+          "Unable to load validation results. Check reports/model_comparison_validation.csv.",
       },
       { status: 500 }
     );

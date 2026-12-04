@@ -374,57 +374,91 @@ Detailed results:
 
 ## 10. Historical Test Evaluation
 
-The project contains a recorded 2024 evaluation covering a subset of the classifier suite: kNN, Decision Tree, and a majority-class baseline.
+The project includes a six-model historical evaluation using the 2024 test set. All six classifiers were evaluated using their decision thresholds selected on the 2023 validation set.
 
-The 2024 test set contains:
+**Historical test access is acknowledged:** the 2024 test data has been accessed in these evaluations and must not be described as untouched or never accessed.
+
+### 10.1 Test dataset
 
 | Measure | Value |
 |---|---:|
+| Publication year | 2024 |
 | Total records | 39,629 |
 | KEV positives | 161 |
 | Non-KEV records | 39,468 |
+| Models evaluated | 6 |
+| Threshold source | 2023 validation metadata |
 
-The recorded results are:
+### 10.2 Six-model classification results
 
-### 10.1 Validation-tuned threshold results
+The following results use the validation-selected decision thresholds.
 
-| Metric | kNN | Decision Tree |
-|---|---:|---:|
-| Accuracy | 0.9766 | 0.9930 |
-| KEV precision | 0.0283 | 0.0085 |
-| KEV recall | 0.1429 | 0.0062 |
-| KEV F1 | 0.0472 | 0.0072 |
-| ROC-AUC | 0.7357 | 0.6887 |
-| Average Precision | 0.0256 | 0.0133 |
-
-For kNN, the recorded threshold identifies 23 of the 161 KEV test records, with 791 false positives.
-
-For the Decision Tree, the recorded threshold identifies 1 KEV test record, with 116 false positives.
-
-### 10.2 Default prediction-rule results
-
-| Model | Accuracy | KEV precision | KEV recall | KEV F1 |
+| Model | Accuracy | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|
-| kNN | 0.9959 | 0.0000 | 0.0000 | 0.0000 |
-| Decision Tree | 0.7512 | 0.0107 | 0.6584 | 0.0211 |
+| kNN | 0.9766 | 0.0271 | 0.1366 | 0.0453 |
+| Decision Tree | 0.9942 | 0.0141 | 0.0062 | 0.0086 |
+| Random Forest | 0.9835 | 0.0376 | 0.1242 | 0.0577 |
+| Gradient Boosting | 0.9835 | 0.0287 | 0.0932 | 0.0439 |
+| AdaBoost | 0.9770 | 0.0324 | 0.1615 | 0.0540 |
+| MLP | 0.9926 | 0.0476 | 0.0435 | 0.0455 |
 
-The default kNN rule predicts no positive KEV records on this test set. This illustrates why high accuracy must not be interpreted as successful detection of the minority class.
+### 10.3 Confusion-matrix counts
 
-### 10.3 Interpretation and scope
+| Model | TP | FP | FN | TN |
+|---|---:|---:|---:|---:|
+| kNN | 22 | 789 | 139 | 38,679 |
+| Decision Tree | 1 | 70 | 160 | 39,398 |
+| Random Forest | 20 | 512 | 141 | 38,956 |
+| Gradient Boosting | 15 | 508 | 146 | 38,960 |
+| AdaBoost | 26 | 776 | 135 | 38,692 |
+| MLP | 7 | 140 | 154 | 39,328 |
 
-The recorded tuned-threshold kNN results are stronger than the Decision Tree results on these reported metrics. However, the low KEV precision indicates a substantial false-positive burden.
+### 10.4 Ranking metrics
 
-These are historical evaluation results for the two recorded classifiers, not a six-model 2024 test comparison. The 2024 test data has been accessed in historical comparisons, as documented in the model manifest. It must not be described as untouched or never accessed.
+Average Precision and ROC-AUC are calculated from the model scores rather than the binary threshold decisions.
 
-The six-model comparison and threshold selection are based on 2023 validation data.
+| Model | Average Precision | ROC-AUC | Validation Threshold |
+|---|---:|---:|---:|
+| kNN | 0.0252 | 0.7322 | 0.0411 |
+| Decision Tree | 0.0133 | 0.6887 | 0.9117 |
+| Random Forest | 0.0188 | 0.8093 | 0.6946 |
+| Gradient Boosting | 0.0209 | 0.8174 | 0.7509 |
+| AdaBoost | 0.0178 | 0.7906 | 0.5684 |
+| MLP | 0.0253 | 0.7653 | 0.9098 |
 
-Detailed historical evaluation files include:
+### 10.5 Key observations
 
-- `reports/test_results.csv`
-- `reports/classification_reports.txt`
+- **Best F1:** Random Forest, 0.0577.
+- **Best precision:** MLP, 0.0476.
+- **Best recall:** AdaBoost, 0.1615.
+- **Best Average Precision:** MLP, 0.0253.
+- **Best ROC-AUC:** Gradient Boosting, 0.8174.
 
----
+The results demonstrate that model performance depends on the evaluation metric. No classifier performs strongly across all metrics.
 
+The low precision values also indicate a substantial false-positive burden. High accuracy should not be interpreted as strong KEV identification because the positive class is rare.
+
+### 10.6 Historical evaluation artifacts
+
+The six-model evaluation produces the following files:
+
+- `src/evaluate_six_models.py`
+- `reports/test_results_six_models.csv`
+- `reports/test_ranking_six_models.csv`
+- `reports/classification_reports_six_models.txt`
+- `reports/test_evaluation_six_models.json`
+- `data/processed/test_scores_six_models.npz`
+- `reports/figures/day3_six_model_comparison.png`
+
+The interactive Model Comparison page presents both the 2023 validation comparison and the 2024 historical test evaluation.
+
+### 10.7 Interpretation and scope
+
+The six-model comparison uses thresholds selected from 2023 validation data. The 2024 results are historical evaluation results and do not represent an untouched prospective test.
+
+The 2025-and-later period remains reserved because its KEV labels are still maturing.
+
+These results are intended for academic analysis and should not be interpreted as real-time exploit detection, proof of exploitation, or operational security recommendations.
 ## 11. Validation Monitoring
 
 CyberShield includes a validation-only monitoring artifact for examining classifier score distributions and decision-threshold behavior.
