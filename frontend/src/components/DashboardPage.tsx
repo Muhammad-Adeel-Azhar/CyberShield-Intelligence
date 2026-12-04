@@ -267,11 +267,11 @@ function MetricCard({
       </div>
 
       <div className="relative mt-4 flex items-center justify-between gap-2 border-t border-white/[0.06] pt-3">
-        <span className="text-[11px] text-slate-500">
+        <span className="text-[12px] text-slate-400">
           {metric.detail}
         </span>
 
-        <span className="text-[9px] font-semibold tracking-[0.15em] text-slate-600">
+        <span className="shrink-0 whitespace-nowrap text-[10px] font-semibold tracking-[0.15em] text-slate-500">
           {metric.tag}
         </span>
       </div>
@@ -428,7 +428,7 @@ export default function DashboardPage() {
       {
         label: "Total CVE records",
         value: formatNumber(summary.total_records),
-        detail: "Records in research dataset",
+        detail: "Modeling dataset (2016–2026)",
         icon: Database,
         accent: "cyan",
         tag: "DATASET",
@@ -771,7 +771,7 @@ export default function DashboardPage() {
           <SectionHeading
             eyebrow="Platform overview"
             title="Research at a glance"
-            description="Statistics calculated from the connected vulnerability research dataset."
+            description="Statistics calculated from the modeling dataset: CVEs published 2016 to 2026 that have CVSS 3.x metrics."
             right={
               <div className="hidden items-center gap-2 rounded-lg border border-white/[0.07] bg-white/[0.025] px-3 py-2 sm:flex">
                 <Clock3 size={12} className="text-slate-500" />

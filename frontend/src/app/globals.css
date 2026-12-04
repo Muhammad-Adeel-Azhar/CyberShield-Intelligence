@@ -271,3 +271,25 @@ input:focus-visible {
 }
 html { color-scheme: dark; }
 * { scrollbar-width: thin; scrollbar-color: rgba(120, 180, 255, 0.35) transparent; }
+/* Gloss layer for Tailwind-built glass panels (safe: only sections that are already position: relative) */
+section.relative[class*="backdrop-blur-2xl"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  pointer-events: none;
+}
+
+section.relative[class*="backdrop-blur-2xl"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.02);
+  pointer-events: none;
+}
