@@ -1,9 +1,12 @@
+"""Validation-set monitoring dashboard for all six CyberShield classifiers."""
 
+import json
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 from sklearn.metrics import (
     average_precision_score,
@@ -13,52 +16,121 @@ from sklearn.metrics import (
 )
 
 
-def render_model_monitoring(scores_path, manifest, threshold_reader):
+EXPECTED_MODELS = [
+    "kNN",
+    "Decision Tree",
+    "Random Forest",
+    "Gradient Boosting",
+    "AdaBoost",
+    "MLP",
+]
+
+
+def _safe_load(scores_path, metadata_path):
+    """Load and validate the saved validation-only monitoring artifacts."""
+    scores_path = Path(scores_path)
+    metadata_path = Path(metadata_path)
+
+    if not scores_path.exists():
+        raise FileNotFoundError(f"Validation scores not found: {scores_path}")
+
+    if not metadata_path.exists():
+        raise FileNotFoundError(f"Monitoring metadata not found: {metadata_path}")
+
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+
+    if metadata.get("test_set_used") is not False:
+        raise ValueError("Metadata does not confirm validation-only generation.")
+
+    if metadata.get("test_year_loaded") is not False:
+        raise ValueError("Metadata indicates the test year may have been loaded.")
+
+    with np.load(scores_path, allow_pickle=False) as saved:
+        y = np.asarray(saved["y_true"], dtype=np.int8)
+        cve_ids = np.asarray(saved["cve_ids"]).astype(str)
+        model_names = np.asarray(saved["model_names"]).astype(str).tolist()
+        scores = np.asarray(saved["scores"], dtype=np.float64)
+
+    if model_names != EXPECTED_MODELS:
+        raise ValueError(f"Unexpected model order: {model_names}")
+
+    if y.ndim != 1 or scores.shape != (len(y), len(model_names)):
+        raise ValueError("Labels and score matrix dimensions do not match.")
+
+    if len(cve_ids) != len(y) or len(np.unique(cve_ids)) != len(cve_ids):
+        raise ValueError("CVE identifiers are missing or duplicated.")
+
+    if len(y) == 0 or not set(np.unique(y)).issubset({0, 1}):
+        raise ValueError("Labels must be non-empty binary values.")
+
+    if not np.isfinite(scores).all() or (scores < 0).any() or (scores > 1).any():
+        raise ValueError("Prediction scores must be finite values in [0, 1].")
+
+    if metadata.get("model_names") != model_names:
+        raise ValueError("Metadata model names do not match the score artifact.")
+
+    thresholds = metadata.get("thresholds", {})
+    if set(thresholds) != set(model_names):
+        raise ValueError("Threshold metadata does not cover all six models.")
+
+    thresholds = {name: float(thresholds[name]) for name in model_names}
+    if not all(np.isfinite(v) and 0 <= v <= 1 for v in thresholds.values()):
+        raise ValueError("One or more saved thresholds are invalid.")
+
+    return y, cve_ids, model_names, scores, thresholds, metadata
+
+
+def _metrics(y, scores, threshold):
+    predictions = (scores >= threshold).astype(np.int8)
+    tn, fp, fn, tp = confusion_matrix(
+        y, predictions, labels=[0, 1]
+    ).ravel()
+
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    f1 = (
+        2 * precision * recall / (precision + recall)
+        if precision + recall else 0.0
+    )
+
+    return {
+        "Precision": precision,
+        "Recall": recall,
+        "F1": f1,
+        "TP": int(tp),
+        "FP": int(fp),
+        "FN": int(fn),
+        "TN": int(tn),
+        "Flagged": int(tp + fp),
+        "Predictions": predictions,
+    }
+
+
+def render_model_monitoring(scores_path, metadata_path):
+    """Render validation-only monitoring for six saved classifiers."""
+
     st.markdown(
         """
         <div class="hero">
             <h1>Model Monitoring</h1>
-            <p>Historical monitoring of saved kNN and Decision Tree predictions</p>
+            <p>Six-classifier validation diagnostics and threshold analysis</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
     st.info(
-        "This page analyzes the saved held-out 2024 test predictions. "
-        "It is historical monitoring, not a live production feed."
+        "This dashboard uses the 2023 validation split. "
+        "It presents retrospective validation diagnostics, not final "
+        "2024 test results or a live production monitoring feed."
     )
 
-    path = Path(scores_path)
-
-    if not path.exists():
-        st.error(f"Monitoring scores not found: {path}")
-        return
-
     try:
-        # The CVE ID array is not needed here. Avoid loading its object dtype.
-        with np.load(path, allow_pickle=False) as saved:
-            y = np.asarray(saved["y_true"], dtype=int)
-            knn_scores = np.asarray(saved["p_knn"], dtype=float)
-            tree_scores = np.asarray(saved["p_tree"], dtype=float)
-
-        if not (len(y) == len(knn_scores) == len(tree_scores)):
-            raise ValueError("The saved score arrays have different lengths.")
-
-        if len(y) == 0 or not set(np.unique(y)).issubset({0, 1}):
-            raise ValueError("The saved labels must be non-empty binary values.")
-
-        for name, values in [
-            ("kNN scores", knn_scores),
-            ("Decision Tree scores", tree_scores),
-        ]:
-            if not np.isfinite(values).all() or not (
-                (values >= 0).all() and (values <= 1).all()
-            ):
-                raise ValueError(f"{name} must be finite values between 0 and 1.")
-
+        y, cve_ids, model_names, score_matrix, saved_thresholds, metadata = (
+            _safe_load(scores_path, metadata_path)
+        )
     except Exception as exc:
-        st.error("Could not read the saved monitoring scores.")
+        st.error("Could not load or validate the monitoring artifacts.")
         st.exception(exc)
         return
 
@@ -68,203 +140,255 @@ def render_model_monitoring(scores_path, manifest, threshold_reader):
     prevalence = positive / total
 
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Test records", f"{total:,}")
+    c1.metric("Validation records", f"{total:,}")
     c2.metric("KEV-positive", f"{positive:,}")
     c3.metric("Not KEV-positive", f"{negative:,}")
-    c4.metric("Positive-label rate", f"{prevalence:.2%}")
+    c4.metric("Positive-label rate", f"{prevalence:.3%}")
+
+    st.caption(
+        f"Validation year: {metadata.get('validation_year', 'Unknown')} | "
+        f"Unique CVE identifiers: {len(cve_ids):,} | "
+        f"Transformed features: {metadata.get('transformed_feature_count', 'Unknown')}"
+    )
+
+    score_by_model = {
+        name: score_matrix[:, index]
+        for index, name in enumerate(model_names)
+    }
 
     # Ranking metrics
     st.markdown("### Ranking performance")
 
     ranking_rows = []
-    for name, scores in [
-        ("kNN", knn_scores),
-        ("Decision Tree", tree_scores),
-    ]:
+    for name in model_names:
+        values = score_by_model[name]
         ranking_rows.append({
             "Model": name,
-            "ROC-AUC": roc_auc_score(y, scores),
-            "Average Precision": average_precision_score(y, scores),
-            "Mean score": float(np.mean(scores)),
-            "Median score": float(np.median(scores)),
+            "ROC-AUC": roc_auc_score(y, values),
+            "Average Precision": average_precision_score(y, values),
+            "Mean score": float(np.mean(values)),
+            "Median score": float(np.median(values)),
         })
 
+    ranking_df = pd.DataFrame(ranking_rows).sort_values(
+        "Average Precision", ascending=False
+    )
+
     st.dataframe(
-        pd.DataFrame(ranking_rows),
+        ranking_df,
         width="stretch",
         hide_index=True,
+        column_config={
+            "ROC-AUC": st.column_config.NumberColumn(format="%.4f"),
+            "Average Precision": st.column_config.NumberColumn(format="%.4f"),
+            "Mean score": st.column_config.NumberColumn(format="%.4f"),
+            "Median score": st.column_config.NumberColumn(format="%.4f"),
+        },
     )
 
     st.caption(
-        "Average Precision is especially useful for this highly imbalanced dataset. "
+        "Average Precision is useful for this highly imbalanced dataset. "
         f"The positive-label baseline is {prevalence:.3%}."
     )
 
-    # Read validation-tuned thresholds from the existing manifest helper
-    threshold_specs = [
-        ("kNN", knn_scores, "knn.joblib"),
-        ("Decision Tree", tree_scores, "decision_tree.joblib"),
-    ]
+    # Interactive threshold analysis
+    st.markdown("### Interactive threshold analysis")
 
-    st.markdown("### Threshold-based performance")
+    selected_model = st.selectbox(
+        "Select classifier",
+        model_names,
+        index=0,
+        key="monitoring_selected_model",
+    )
 
-    metric_rows = []
-    thresholds = {}
+    default_threshold = saved_thresholds[selected_model]
 
-    for name, scores, filename in threshold_specs:
-        try:
-            threshold = float(threshold_reader(manifest, filename))
-            if not np.isfinite(threshold) or not 0 <= threshold <= 1:
-                raise ValueError("Invalid threshold")
-            thresholds[name] = threshold
-        except (ValueError, TypeError, KeyError, AttributeError):
-            st.warning(f"Could not read a valid threshold for {name}.")
-            continue
+    threshold = st.slider(
+        "Decision threshold",
+        min_value=0.0,
+        max_value=1.0,
+        value=float(default_threshold),
+        step=0.000001,
+        format="%.6f",
+        key=f"monitoring_threshold_{selected_model}",
+        help="Adjust the cutoff used to convert scores into binary predictions.",
+    )
 
-        predictions = (scores >= threshold).astype(int)
-        tn, fp, fn, tp = confusion_matrix(
-            y, predictions, labels=[0, 1]
-        ).ravel()
+    selected_scores = score_by_model[selected_model]
+    result = _metrics(y, selected_scores, threshold)
 
-        precision = tp / (tp + fp) if tp + fp else 0.0
-        recall = tp / (tp + fn) if tp + fn else 0.0
-        f1 = (
-            2 * precision * recall / (precision + recall)
-            if precision + recall else 0.0
-        )
-
-        metric_rows.append({
-            "Model": name,
-            "Threshold": threshold,
-            "Precision": precision,
-            "Recall": recall,
-            "F1": f1,
-            "TP": int(tp),
-            "FP": int(fp),
-            "FN": int(fn),
-            "TN": int(tn),
-            "Flagged": int(tp + fp),
-        })
-
-    if metric_rows:
-        st.dataframe(
-            pd.DataFrame(metric_rows),
-            width="stretch",
-            hide_index=True,
-        )
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Precision", f"{result['Precision']:.4f}")
+    m2.metric("Recall", f"{result['Recall']:.4f}")
+    m3.metric("F1-score", f"{result['F1']:.4f}")
+    m4.metric("Flagged records", f"{result['Flagged']:,}")
 
     st.caption(
-        "Thresholds come from the saved model manifest and validation tuning. "
-        "They are not selected using the held-out test set."
+        f"Saved validation-tuned threshold: {default_threshold:.12f} | "
+        f"Current interactive threshold: {threshold:.6f}"
+    )
+    st.markdown("#### Confusion matrix")
+
+    cm = np.array([
+        [result["TN"], result["FP"]],
+        [result["FN"], result["TP"]],
+    ])
+
+    cm_fig = px.imshow(
+        cm,
+        x=["Predicted negative", "Predicted positive"],
+        y=["Actual negative", "Actual positive"],
+        text_auto=True,
+        aspect="auto",
+        color_continuous_scale="Blues",
+        title=f"{selected_model} confusion matrix",
+    )
+    cm_fig.update_layout(
+        template="plotly_dark",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+    )
+    st.plotly_chart(
+        cm_fig, width="stretch",
+        config={"displayModeBar": False},
+    )
+
+    # Threshold comparison using saved thresholds
+    st.markdown("### All-model threshold comparison")
+
+    threshold_rows = []
+    for name in model_names:
+        values = _metrics(
+            y, score_by_model[name], saved_thresholds[name]
+        )
+        threshold_rows.append({
+            "Model": name,
+            "Threshold": saved_thresholds[name],
+            "Precision": values["Precision"],
+            "Recall": values["Recall"],
+            "F1": values["F1"],
+            "TP": values["TP"],
+            "FP": values["FP"],
+            "FN": values["FN"],
+            "TN": values["TN"],
+            "Flagged": values["Flagged"],
+        })
+
+    threshold_df = pd.DataFrame(threshold_rows)
+    st.dataframe(
+        threshold_df,
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "Threshold": st.column_config.NumberColumn(format="%.12f"),
+            "Precision": st.column_config.NumberColumn(format="%.4f"),
+            "Recall": st.column_config.NumberColumn(format="%.4f"),
+            "F1": st.column_config.NumberColumn(format="%.4f"),
+        },
+    )
+
+    st.download_button(
+        "Download threshold comparison CSV",
+        data=threshold_df.to_csv(index=False).encode("utf-8"),
+        file_name="validation_threshold_comparison.csv",
+        mime="text/csv",
     )
 
     # Score distributions
     st.markdown("### Prediction-score distributions")
 
-    left, right = st.columns(2)
+    distribution_data = pd.DataFrame({
+        "Score": score_matrix.T.ravel(),
+        "Model": np.repeat(model_names, total),
+        "Actual label": np.tile(
+            np.where(y == 1, "Listed in KEV", "Not listed in KEV"),
+            len(model_names),
+        ),
+    })
 
-    for column, name, scores in [
-        (left, "kNN", knn_scores),
-        (right, "Decision Tree", tree_scores),
-    ]:
-        with column:
-            chart_data = pd.DataFrame({
-                "Score": scores,
-                "Actual label": pd.Series(y).map({
-                    0: "Not listed in KEV",
-                    1: "Listed in KEV",
-                }),
-            })
-
-            fig = px.histogram(
-                chart_data,
-                x="Score",
-                color="Actual label",
-                nbins=35,
-                barmode="overlay",
-                opacity=0.7,
-                title=f"{name} score distribution",
-                color_discrete_map={
-                    "Not listed in KEV": "#3b9eff",
-                    "Listed in KEV": "#ff6b4a",
-                },
-            )
-
-            if name in thresholds:
-                fig.add_vline(
-                    x=thresholds[name],
-                    line_dash="dash",
-                    line_color="#f5c451",
-                    annotation_text=f"Threshold: {thresholds[name]:.3f}",
-                )
-
-            fig.update_layout(
-                template="plotly_dark",
-                paper_bgcolor="rgba(0,0,0,0)",
-                plot_bgcolor="rgba(0,0,0,0)",
-            )
-            st.plotly_chart(
-                fig, width="stretch",
-                config={"displayModeBar": False}
-            )
+    distribution_fig = px.histogram(
+        distribution_data,
+        x="Score",
+        color="Actual label",
+        facet_col="Model",
+        facet_col_wrap=2,
+        nbins=35,
+        barmode="overlay",
+        opacity=0.65,
+        category_orders={"Model": model_names},
+        color_discrete_map={
+            "Not listed in KEV": "#3b9eff",
+            "Listed in KEV": "#ff6b4a",
+        },
+        title="Validation score distributions by classifier",
+    )
+    distribution_fig.update_layout(
+        template="plotly_dark",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        height=950,
+    )
+    st.plotly_chart(
+        distribution_fig, width="stretch",
+        config={"displayModeBar": False},
+    )
 
     # Precision-recall curves
     st.markdown("### Precision-recall comparison")
 
-    pr_frames = []
-    for name, scores in [
-        ("kNN", knn_scores),
-        ("Decision Tree", tree_scores),
-    ]:
-        precision, recall, _ = precision_recall_curve(y, scores)
-        pr_frames.append(pd.DataFrame({
-            "Recall": recall,
-            "Precision": precision,
-            "Model": name,
-        }))
+    pr_fig = go.Figure()
+    for name in model_names:
+        precision_values, recall_values, _ = precision_recall_curve(
+            y, score_by_model[name]
+        )
+        pr_fig.add_trace(go.Scatter(
+            x=recall_values,
+            y=precision_values,
+            mode="lines",
+            name=name,
+        ))
 
-    pr_data = pd.concat(pr_frames, ignore_index=True)
-
-    fig = px.line(
-        pr_data,
-        x="Recall",
-        y="Precision",
-        color="Model",
-        title="Precision-recall curves",
-    )
-    fig.add_hline(
+    pr_fig.add_hline(
         y=prevalence,
         line_dash="dash",
         annotation_text=f"Positive baseline: {prevalence:.3%}",
     )
-    fig.update_layout(
+    pr_fig.update_layout(
+        title="Precision-recall curves across six classifiers",
+        xaxis_title="Recall",
+        yaxis_title="Precision",
+        xaxis_range=[0, 1],
+        yaxis_range=[0, 1],
         template="plotly_dark",
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        xaxis_range=[0, 1],
-        yaxis_range=[0, 1],
     )
     st.plotly_chart(
-        fig, width="stretch",
-        config={"displayModeBar": False}
+        pr_fig, width="stretch",
+        config={"displayModeBar": False},
     )
 
-    # Scope and limitations
+    # Limitations and methodology
     st.markdown("### Monitoring limitations")
 
     st.warning(
-        "This saved archive does not contain live production traffic, "
-        "prediction latency, service errors, or a separate current feature dataset. "
-        "Therefore, live monitoring and feature drift cannot be measured here."
+        "These are retrospective validation diagnostics. They do not measure "
+        "live traffic, production latency, service errors, or feature drift. "
+        "The saved thresholds were selected using this validation split, so "
+        "threshold-based metrics here are diagnostic rather than an unbiased "
+        "estimate of final generalization performance."
     )
 
-    with st.expander("Methodology"):
-        st.markdown("""
-        - Source: `data/processed/test_scores.npz`.
-        - Labels: `y_true`.
-        - Scores: `p_knn` and `p_tree`.
-        - Ranking metrics: ROC-AUC and Average Precision.
-        - Decision thresholds: read from `model_manifest.json`.
-        - No model retraining or threshold tuning occurs on this page.
+    with st.expander("Methodology and artifact details"):
+        st.markdown(f"""
+        - Source: `data/processed/validation_scores.npz`
+        - Metadata: `reports/validation_monitoring_metadata.json`
+        - Validation year: {metadata.get('validation_year')}
+        - Labels: `y_true`
+        - Scores: one positive-class probability column per classifier
+        - Thresholds: selected using validation F1
+        - Model selection criterion: {metadata.get('model_selection_criterion')}
+        - No model retraining occurs on this page.
+        - The 2024 held-out test set is not loaded by this dashboard.
         - KEV membership is a catalog label, not proof of exploitation.
         """)

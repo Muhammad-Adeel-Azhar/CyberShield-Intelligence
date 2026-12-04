@@ -27,7 +27,8 @@ from cybershield_core import (
 )
 
 ROOT = Path(__file__).resolve().parent
-DATA_PATH = ROOT / "data" / "processed" / "model_dataset.parquet"MODEL_DIR = ROOT / "models"
+DATA_PATH = ROOT / "data" / "processed" / "model_dataset.parquet"
+MODEL_DIR = ROOT / "models"
 REPORT_DIR = ROOT / "reports"
 FIGURE_DIR = REPORT_DIR / "figures"
 PREPROCESSOR_PATH = MODEL_DIR / "preprocessor.joblib"
@@ -1978,15 +1979,16 @@ elif page == "Model Evaluation":
         st.warning("reports/test_results.csv was not found, so evaluation metrics cannot be shown.")
     st.caption("The 2024 test set was held out from hyperparameter selection. 2025 and later records were reserved because their KEV labels were still maturing at the time of the experiment.")
 
+
+elif page == "Model Monitoring":
+    render_model_monitoring(
+        ROOT / "data" / "processed" / "validation_scores.npz",
+        ROOT / "reports" / "validation_monitoring_metadata.json",
+    )
+
 elif page == "Model Comparison":
     render_model_comparison(
         ROOT / "reports" / "model_comparison_validation.csv"
-    )
-elif page == "Model Comparison":
-    render_model_comparison(
-        ROOT / "data" / "processed" / "test_scores.npz",
-        manifest,
-        manifest_threshold,
     )
 
 st.divider()

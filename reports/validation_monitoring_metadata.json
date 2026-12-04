@@ -1,0 +1,50 @@
+{
+    "artifact_type": "validation_prediction_scores",
+    "validation_year": 2023,
+    "rows": 28815,
+    "positive_labels": 166,
+    "negative_labels": 28649,
+    "transformed_feature_count": 162,
+    "model_names": [
+        "kNN",
+        "Decision Tree",
+        "Random Forest",
+        "Gradient Boosting",
+        "AdaBoost",
+        "MLP"
+    ],
+    "score_columns": [
+        "kNN",
+        "Decision Tree",
+        "Random Forest",
+        "Gradient Boosting",
+        "AdaBoost",
+        "MLP"
+    ],
+    "thresholds": {
+        "kNN": 0.04110099747776985,
+        "Decision Tree": 0.9116730093955994,
+        "Random Forest": 0.6945779323577881,
+        "Gradient Boosting": 0.7508875727653503,
+        "AdaBoost": 0.5684453845024109,
+        "MLP": 0.9097841382026672
+    },
+    "validation_best_f1": {
+        "kNN": 0.0729312762973352,
+        "Decision Tree": 0.0625,
+        "Random Forest": 0.07035175879396985,
+        "Gradient Boosting": 0.06677265500794913,
+        "AdaBoost": 0.0590318772136954,
+        "MLP": 0.06878306878306878
+    },
+    "threshold_precision": "Full precision from float32 validation scores",
+    "threshold_source": "data/processed/validation_scores.npz",
+    "knn_scoring_method": "Original Day 3 NearestNeighbors search with 301 candidates and custom distance-weighted voting using k=101; exact fitted training matrix and labels loaded from saved kNN model",
+    "other_model_scoring_method": "Saved classifier predict_proba",
+    "selection_criterion": "Best validation F1 threshold",
+    "model_selection_criterion": "Validation Average Precision",
+    "test_set_used": false,
+    "test_year_loaded": false,
+    "preprocessor": "models/preprocessor.joblib",
+    "source_data": "data/processed/model_dataset.parquet"
+}

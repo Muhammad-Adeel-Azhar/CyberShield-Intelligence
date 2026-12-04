@@ -1,76 +1,129 @@
 # CyberShield Intelligence
 
-**Machine Learning-Based Software Vulnerability Classification and Analysis System**
+## Machine Learning-Based Software Vulnerability Classification and Analysis System
 
-CyberShield Intelligence is an educational data-science project that analyzes software vulnerability records and explores whether vulnerability characteristics can help estimate membership in the **CISA Known Exploited Vulnerabilities (KEV) Catalog**. It combines data engineering, exploratory data analysis (EDA), supervised classification, unsupervised clustering, and an interactive Streamlit dashboard.
+CyberShield Intelligence is an educational data-science and cybersecurity research project that analyzes software vulnerability records and explores whether vulnerability characteristics can help estimate membership in the **CISA Known Exploited Vulnerabilities (KEV) Catalog**.
 
-> **Important interpretation:** The classification target is whether a CVE appears in the CISA KEV catalog snapshot used to build this project. A CVE not present in that snapshot is not necessarily unexploited. The system is an analytical aid, not a security verdict or a real-time exploit detector.
+The project combines data engineering, exploratory data analysis (EDA), supervised machine learning, unsupervised clustering, model evaluation, validation monitoring, and an interactive web application.
+
+**Application architecture:** Next.js frontend + FastAPI backend.
+
+> **Important interpretation:** The classification target represents membership in the dated CISA KEV catalog snapshot used to build the dataset. A CVE not present in that snapshot is not necessarily unexploited. Predictions are research estimates, not security verdicts or real-time exploit detection.
 
 ---
 
 ## Table of Contents
 
-- [Project Overview](#project-overview)
-- [Problem Statement](#problem-statement)
-- [Objectives](#objectives)
-- [Data Sources](#data-sources)
-- [Dataset and Target Definition](#dataset-and-target-definition)
-- [Data Preparation and Feature Engineering](#data-preparation-and-feature-engineering)
-- [Exploratory Data Analysis](#exploratory-data-analysis)
-- [Machine Learning Methodology](#machine-learning-methodology)
-- [Classification Results](#classification-results)
-- [Clustering](#clustering)
-- [Interactive Application](#interactive-application)
-- [Project Structure](#project-structure)
-- [Installation](#installation)
-- [Running the Application](#running-the-application)
-- [Testing](#testing)
-- [Limitations](#limitations)
-- [Future Improvements](#future-improvements)
-- [Team Contributions](#team-contributions)
-- [References](#references)
+1. [Project Overview](#project-overview)
+2. [Problem Statement](#problem-statement)
+3. [Objectives](#objectives)
+4. [Data Sources](#data-sources)
+5. [Dataset and Target Definition](#dataset-and-target-definition)
+6. [Data Preparation and Feature Engineering](#data-preparation-and-feature-engineering)
+7. [Exploratory Data Analysis](#exploratory-data-analysis)
+8. [Machine Learning Methodology](#machine-learning-methodology)
+9. [Validation Results and Model Benchmarking](#validation-results-and-model-benchmarking)
+10. [Historical Test Evaluation](#historical-test-evaluation)
+11. [Validation Monitoring](#validation-monitoring)
+12. [Clustering](#clustering)
+13. [Interactive Application](#interactive-application)
+14. [Technology Stack](#technology-stack)
+15. [Project Structure](#project-structure)
+16. [Installation](#installation)
+17. [Running the Application](#running-the-application)
+18. [API Reference](#api-reference)
+19. [Testing and Build Verification](#testing-and-build-verification)
+20. [Limitations](#limitations)
+21. [Future Improvements](#future-improvements)
+22. [Team Contributions](#team-contributions)
+23. [References](#references)
 
-## Project Overview
+---
 
-Software vulnerabilities are published continuously, and security teams need ways to organize and prioritize vulnerability information. CyberShield Intelligence uses public vulnerability metadata and the CISA KEV catalog to explore patterns associated with catalog inclusion.
+## 1. Project Overview
 
-The project has two main analytical tracks:
+Software vulnerabilities are published continuously, and security teams need ways to organize and prioritize vulnerability information. CyberShield Intelligence uses public vulnerability metadata and the CISA KEV catalog to investigate patterns associated with catalog inclusion.
 
-1. **Classification:** k-Nearest Neighbors (kNN) and Decision Tree models estimate the `is_kev` label from selected vulnerability characteristics.
-2. **Clustering:** K-Means and DBSCAN explore groups and density patterns in the feature space without using the KEV target as a clustering input.
+The project has three principal analytical areas:
 
-The project also includes preprocessing artifacts, evaluation reports, visualizations, and a Streamlit application for interactive exploration.
+### Supervised classification
 
-## Problem Statement
+Six machine-learning classifiers estimate the `is_kev` target from selected vulnerability characteristics:
 
-The National Vulnerability Database (NVD) contains extensive information about published CVEs, while the CISA KEV Catalog identifies vulnerabilities that CISA has confirmed as known to be exploited in the wild. The project investigates whether selected NVD attributes can help distinguish records included in a particular KEV catalog snapshot and whether unsupervised methods reveal useful structure in vulnerability data.
+- k-Nearest Neighbors (kNN)
+- Decision Tree
+- Random Forest
+- Gradient Boosting
+- AdaBoost
+- Multi-Layer Perceptron (MLP)
 
-## Objectives
+### Unsupervised clustering
+
+Two clustering algorithms explore patterns in the transformed vulnerability feature space:
+
+- K-Means
+- DBSCAN
+
+The KEV target is excluded from clustering inputs and may be used afterward for cluster profiling and evaluation.
+
+### Interactive intelligence application
+
+The web application brings together vulnerability exploration, statistical insights, model predictions, model comparisons, evaluation, monitoring diagnostics, clustering, and vendor intelligence.
+
+---
+
+## 2. Problem Statement
+
+The National Vulnerability Database (NVD) contains extensive information about published CVEs, while the CISA KEV Catalog identifies vulnerabilities that CISA has confirmed as known to be exploited in the wild.
+
+This project investigates whether selected NVD attributes can help distinguish records included in a particular KEV catalog snapshot. It also explores whether unsupervised methods reveal useful structure in vulnerability metadata.
+
+The project does not attempt to establish that a vulnerability is exploitable or predict exploitation with certainty.
+
+---
+
+## 3. Objectives
 
 - Collect and prepare vulnerability metadata from public sources.
 - Associate CVE records with a dated CISA KEV catalog snapshot.
 - Clean and validate records before analysis.
 - Perform EDA to examine vulnerability characteristics and distributions.
 - Engineer numerical and categorical features for machine learning.
-- Train and evaluate kNN and Decision Tree classifiers.
+- Train and compare six supervised classifiers.
+- Select model decision thresholds using validation data.
+- Evaluate recorded model performance while accounting for class imbalance.
+- Benchmark model prediction latency and resource usage.
 - Apply K-Means and DBSCAN for unsupervised analysis.
-- Present selected findings through an interactive dashboard.
+- Implement validation-only model monitoring diagnostics.
+- Develop an interactive Next.js frontend and FastAPI backend.
 - Document model performance, data limitations, and reproducibility considerations.
 
-## Data Sources
+---
+
+## 4. Data Sources
+
+The project uses publicly available vulnerability information:
 
 - **National Vulnerability Database (NVD):** https://nvd.nist.gov/
 - **NVD API documentation:** https://nvd.nist.gov/developers/vulnerabilities
-- **CISA Known Exploited Vulnerabilities (KEV) Catalog:** https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+- **CISA Known Exploited Vulnerabilities Catalog:** https://www.cisa.gov/known-exploited-vulnerabilities-catalog
 - **CISA KEV catalog JSON:** https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
 
-The recorded dataset metadata identifies the KEV catalog version as **2026.11.17**, released on **2026-11-17**. The NVD collection metadata records an NVD run identifier of `20261117T214843Z`.
+The recorded dataset metadata identifies the KEV catalog version as **2026.11.17**, released on **2026-11-17**.
 
-## Dataset and Target Definition
+The NVD collection metadata records the run identifier:
 
-### Full cleaned dataset
+`20261117T214843Z`
 
-The dataset summary records the following:
+Results are tied to the collected data snapshot and should not be interpreted as continuously refreshed intelligence.
+
+---
+
+## 5. Dataset and Target Definition
+
+### 5.1 Full cleaned dataset
+
+The recorded dataset summary contains:
 
 | Measure | Value |
 |---|---:|
@@ -83,41 +136,50 @@ The dataset summary records the following:
 | KEV share | 0.4372% |
 | Publication date range | 1988-10-01 to 2026-11-17 |
 
-The full cleaned dataset is stored at `data/processed/nvd_kev_dataset.parquet`.
+Dataset location:
 
-### Classification dataset
+`data/processed/nvd_kev_dataset.parquet`
 
-The model dataset is a selected population of vulnerabilities published from **2016 onward** with CVSS 3.x data.
+**Availability:** This full cleaned dataset is generated locally and excluded from Git by `.gitignore`; it is not included in a fresh clone.
+
+### 5.2 Classification dataset
+
+The model dataset is a selected population of vulnerabilities published from 2016 onward with CVSS 3.x data.
 
 | Measure | Value |
 |---|---:|
 | Rows | 321,089 |
 | KEV records | 1,584 |
+| Non-KEV records | 319,505 |
 | KEV share | 0.4933% |
 | Numeric features | 4 |
 | Categorical features | 9 |
 
-The classification dataset is stored at `data/processed/model_dataset.parquet`.
+Dataset location:
 
-### Target variable
+`data/processed/model_dataset.parquet`
 
-`is_kev` is the binary target:
+### 5.3 Target variable
 
-- `1`: the CVE appears in the CISA KEV snapshot used for this dataset.
-- `0`: the CVE does not appear in that snapshot.
+The binary target is `is_kev`:
 
-The label is snapshot-dependent. A vulnerability currently labelled `0` may be added to KEV later.
+- `1`: The CVE appears in the CISA KEV snapshot used for this dataset.
+- `0`: The CVE does not appear in that snapshot.
 
-## Data Preparation and Feature Engineering
+The label is snapshot-dependent. A vulnerability currently labelled `0` may be added to the KEV catalog in a later update.
 
-The recorded model dataset uses these numeric features:
+---
+
+## 6. Data Preparation and Feature Engineering
+
+### 6.1 Numeric features
 
 - `cvss_base_score`
 - `published_year`
 - `desc_words`
 - `desc_chars`
 
-It uses these categorical features:
+### 6.2 Categorical features
 
 - `attack_vector`
 - `attack_complexity`
@@ -129,24 +191,51 @@ It uses these categorical features:
 - `availability_impact`
 - `cwe_category`
 
-The recorded missing-value percentage for `cwe_category` is 1.1%; the other listed model features have 0% missing values in the model dataset summary.
+The recorded missing-value percentage for `cwe_category` is 1.1%. The other listed model features have 0% missing values in the model dataset summary.
 
-A fitted preprocessing pipeline is saved as `models/preprocessor.joblib`. The model manifest states that it transforms the selected numeric and categorical inputs into 162 preprocessed columns.
+### 6.3 Preprocessing
 
-### Leakage safeguards
+The fitted preprocessing pipeline is stored at:
 
-The dataset metadata explicitly identifies fields that must not be used as model inputs:
+`models/preprocessor.joblib`
+
+The model manifest records **162 transformed features**.
+
+The preprocessing workflow handles numerical and categorical inputs and includes unknown-category handling.
+
+### 6.4 Leakage safeguards
+
+The dataset metadata identifies fields that must not be used as model inputs:
 
 - `cve_id`
 - `source_file`
 - `kev_date_added`
 - `nvd_cisa_exploit_add`
 
-It also warns that `vuln_status` leaks the label in this dataset because all KEV CVEs have the status `Analyzed`. `last_modified` is marked as a suspect feature. These fields must not be treated as ordinary predictive inputs.
+It also identifies `vuln_status` as a leakage risk because all KEV CVEs in this dataset have the status `Analyzed`. `last_modified` is marked as a suspect feature.
 
-## Exploratory Data Analysis
+These fields must not be treated as ordinary predictive inputs.
 
-The repository contains EDA reports and figures covering topics such as:
+### 6.5 Temporal data split
+
+The recorded classification split is:
+
+| Dataset partition | Publication years | Records | KEV positives |
+|---|---|---:|---:|
+| Training | 2016–2022 | 118,220 | 840 |
+| Validation | 2023 | 28,815 | 166 |
+| Historical test | 2024 | 39,629 | 161 |
+| Reserved period | 2025 onward | Reserved | Labels still maturing |
+
+The 2023 validation set is used for model comparison and threshold selection.
+
+The 2024 test set has historical evaluation records. It must not be described as never accessed. The 2025-and-later period is reserved because KEV labels are still maturing.
+
+---
+
+## 7. Exploratory Data Analysis
+
+The repository contains EDA reports and figures covering:
 
 - CVSS score distribution.
 - Severity patterns.
@@ -157,114 +246,286 @@ The repository contains EDA reports and figures covering topics such as:
 - Missing-value analysis.
 - Vulnerabilities by year and CVSS version.
 
-Selected figures are stored in `reports/figures/`.
+Selected figures are stored in:
 
-### Selected EDA figures
+`reports/figures/`
 
-![CVSS distribution](reports/figures/day2_01_cvss_distribution.png)
+Examples include:
 
-![Severity boxplot](reports/figures/day2_02_severity_boxplot.png)
+- `day2_01_cvss_distribution.png`
+- `day2_02_severity_boxplot.png`
+- `day2_03_attack_vector.png`
+- `day2_04_correlation_heatmap.png`
+- `day2_05_publication_trends.png`
 
-![Attack vector distribution](reports/figures/day2_03_attack_vector.png)
+---
 
-![Correlation heatmap](reports/figures/day2_04_correlation_heatmap.png)
+## 8. Machine Learning Methodology
 
-![Publication trends](reports/figures/day2_05_publication_trends.png)
+### 8.1 Supervised classifiers
 
-## Machine Learning Methodology
+Six classifiers are included in the model comparison and prediction workflow.
 
-### Supervised classification
+| Classifier | Saved model |
+|---|---|
+| kNN | `models/knn.joblib` |
+| Decision Tree | `models/decision_tree.joblib` |
+| Random Forest | `models/random_forest.joblib` |
+| Gradient Boosting | `models/gradient_boosting.joblib` |
+| AdaBoost | `models/adaboost.joblib` |
+| MLP | `models/mlp.joblib` |
 
-Two classifiers are included:
+The fitted preprocessing pipeline is shared through:
 
-**k-Nearest Neighbors (kNN)**
+`models/preprocessor.joblib`
 
-- Tuned neighbor count: `k = 101`
-- Neighbor weighting: `distance`
-- Validation-tuned decision threshold: approximately `0.04110`
-- Uses the fitted preprocessing pipeline before prediction.
+### 8.2 Model selection
 
-**Decision Tree**
+Model selection is based on **2023 validation Average Precision (AP)**.
 
-- Maximum depth: `12`
-- Minimum samples per leaf: `50`
-- Class weighting: `balanced`
-- Validation-tuned decision threshold: approximately `0.91167`
+The recorded validation ranking is:
 
-The classification evaluation metadata identifies **2024** as the test year. The test set contains 39,629 rows, including 161 KEV records. The test set is used for final evaluation rather than model fitting.
+| Rank | Model | Validation AP |
+|---:|---|---:|
+| 1 | kNN | 0.0336 |
+| 2 | Random Forest | 0.0289 |
+| 3 | Gradient Boosting | 0.0248 |
+| 4 | Decision Tree | 0.0234 |
+| 5 | MLP | 0.0218 |
+| 6 | AdaBoost | 0.0213 |
 
-### Evaluation metrics
+Average Precision is particularly relevant because the positive KEV class is rare.
 
-Because the positive class is rare, accuracy by itself is not an adequate measure of model usefulness. The project records:
+### 8.3 Validation-selected thresholds
+
+Decision thresholds are selected using the best validation F1 criterion.
+
+| Model | Validation threshold |
+|---|---:|
+| kNN | 0.041100997478 |
+| Decision Tree | 0.911673009396 |
+| Random Forest | 0.694577932358 |
+| Gradient Boosting | 0.750887572765 |
+| AdaBoost | 0.568445384502 |
+| MLP | 0.909784138203 |
+
+The full-precision thresholds are recorded in:
+
+`reports/validation_monitoring_metadata.json`
+
+Thresholds are model-specific. A probability threshold should not be assumed to have the same meaning or effect across different classifiers.
+
+### 8.4 Random Forest configuration
+
+The recorded selected Random Forest configuration is:
+
+- `max_depth = 12`
+- `min_samples_leaf = 10`
+- `n_estimators = 100`
+- `class_weight = balanced_subsample`
+
+Recorded validation metrics:
+
+| Metric | Value |
+|---|---:|
+| Average Precision | 0.0289 |
+| ROC-AUC | 0.7745 |
+| Best validation F1 | 0.0704 |
+
+---
+
+## 9. Validation Results and Model Benchmarking
+
+### 9.1 Evaluation metrics
+
+The project records several metrics because accuracy alone is not adequate for a highly imbalanced classification problem:
 
 - Precision
 - Recall
 - F1-score
-- Confusion-matrix counts
-- Average precision (AP)
+- Average Precision
 - ROC-AUC
+- Confusion-matrix counts
+- Prediction latency
+- Model storage size
+- Memory usage
 
-## Classification Results
+### 9.2 Model performance benchmarking
 
-The following values are taken from `data/metadata/test_evaluation.json`. The validation-tuned threshold results are shown separately from the models' default prediction rules.
+The recorded benchmark used 200 validation records over three runs.
 
-### Validation-tuned threshold results
+| Model | Latency (ms/record) | Disk size (MB) | RSS increment (MB) |
+|---|---:|---:|---:|
+| kNN | 3.9614 | 1.903 | 145.45 |
+| Decision Tree | 0.0009 | 0.028 | 126.80 |
+| Random Forest | 0.0462 | 2.001 | 133.28 |
+| Gradient Boosting | 0.0027 | 0.100 | 129.85 |
+| AdaBoost | 0.0801 | 0.062 | 129.34 |
+| MLP | 0.0025 | 0.295 | 120.39 |
+
+These measurements describe the recorded benchmark environment and should not be treated as universal performance guarantees.
+
+Detailed results:
+
+- `reports/model_benchmark_validation.csv`
+- `reports/model_comparison_validation.csv`
+
+---
+
+## 10. Historical Test Evaluation
+
+The project contains a recorded 2024 evaluation covering a subset of the classifier suite: kNN, Decision Tree, and a majority-class baseline.
+
+The 2024 test set contains:
+
+| Measure | Value |
+|---|---:|
+| Total records | 39,629 |
+| KEV positives | 161 |
+| Non-KEV records | 39,468 |
+
+The recorded results are:
+
+### 10.1 Validation-tuned threshold results
 
 | Metric | kNN | Decision Tree |
 |---|---:|---:|
 | Accuracy | 0.9766 | 0.9930 |
-| Precision (KEV) | 0.0283 | 0.0085 |
-| Recall (KEV) | 0.1429 | 0.0062 |
-| F1-score (KEV) | 0.0472 | 0.0072 |
+| KEV precision | 0.0283 | 0.0085 |
+| KEV recall | 0.1429 | 0.0062 |
+| KEV F1 | 0.0472 | 0.0072 |
 | ROC-AUC | 0.7357 | 0.6887 |
-| Average precision | 0.0256 | 0.0133 |
+| Average Precision | 0.0256 | 0.0133 |
 
-For kNN, the validation-tuned threshold identifies 23 of the 161 KEV test records, with 791 false positives. For the Decision Tree, the validation-tuned threshold identifies 1 KEV test record, with 116 false positives.
+For kNN, the recorded threshold identifies 23 of the 161 KEV test records, with 791 false positives.
 
-### Default prediction-rule results
+For the Decision Tree, the recorded threshold identifies 1 KEV test record, with 116 false positives.
+
+### 10.2 Default prediction-rule results
 
 | Model | Accuracy | KEV precision | KEV recall | KEV F1 |
 |---|---:|---:|---:|---:|
 | kNN | 0.9959 | 0.0000 | 0.0000 | 0.0000 |
 | Decision Tree | 0.7512 | 0.0107 | 0.6584 | 0.0211 |
 
-The default kNN rule predicts no positive KEV records on this test set. This demonstrates why the high default accuracy must not be interpreted as successful detection of the minority class.
+The default kNN rule predicts no positive KEV records on this test set. This illustrates why high accuracy must not be interpreted as successful detection of the minority class.
 
-### Interpretation
+### 10.3 Interpretation and scope
 
-The validation-tuned kNN model has higher recall, precision, F1, average precision, and ROC-AUC than the tuned-threshold Decision Tree in this evaluation. However, its KEV precision is still low, so many flagged records are not KEV members in the evaluated snapshot. These results indicate limited predictive performance and should not be used as a standalone security decision.
+The recorded tuned-threshold kNN results are stronger than the Decision Tree results on these reported metrics. However, the low KEV precision indicates a substantial false-positive burden.
 
-The saved evaluation metadata also reports a 1,000-resample bootstrap interval for the difference in average precision (kNN minus Decision Tree) of approximately **0.0024 to 0.0370**.
+These are historical evaluation results for the two recorded classifiers, not a six-model 2024 test comparison. The 2024 test data has been accessed in historical comparisons, as documented in the model manifest. It must not be described as untouched or never accessed.
 
-Evaluation figures and detailed reports are available in:
+The six-model comparison and threshold selection are based on 2023 validation data.
+
+Detailed historical evaluation files include:
 
 - `reports/test_results.csv`
 - `reports/classification_reports.txt`
-- `reports/figures/day3_confusion_knn.png`
-- `reports/figures/day3_confusion_tree.png`
-- `reports/figures/day3_model_comparison.png`
 
-## Clustering
+---
 
-Clustering is used to explore structure in the vulnerability feature space. The KEV target is not used as an input feature for clustering; it may be used afterward to describe cluster composition.
+## 11. Validation Monitoring
 
-### K-Means
+CyberShield includes a validation-only monitoring artifact for examining classifier score distributions and decision-threshold behavior.
 
-- Saved model: `models/kmeans_k4.joblib`
-- Number of clusters: `k = 4`
-- The model manifest records that it was fitted on a 20,000-row training sample.
-- The saved model can assign transformed rows to the nearest saved centroid.
+### 11.1 Artifact files
 
-### DBSCAN
+- `data/processed/validation_scores.npz`
+- `reports/validation_monitoring_metadata.json`
+- `src/generate_validation_scores.py`
 
-- Saved result: `models/dbscan_result.npz`
-- Parameters recorded in the model manifest: `eps = 1.636`, `min_samples = 50`
-- The saved labels use `-1` for noise points.
-- The manifest records that DBSCAN was run on the same sample used for the clustering analysis.
+### 11.2 Recorded artifact contents
 
-DBSCAN is a batch clustering method in this implementation. The saved result contains cluster labels and core-sample indices; it is not a general-purpose prediction model for assigning arbitrary new records.
+The validation score artifact contains:
 
-Clustering reports and figures include:
+| Field | Description |
+|---|---|
+| `y_true` | Validation target labels |
+| `cve_ids` | Corresponding CVE identifiers |
+| `model_names` | Six classifier names |
+| `scores` | Classifier scores for validation records |
+
+Recorded dimensions:
+
+- Validation records: 28,815
+- Positive labels: 166
+- Negative labels: 28,649
+- Models: 6
+- Score matrix: 28,815 × 6
+- Transformed feature count: 162
+
+### 11.3 Monitoring safeguards
+
+The metadata explicitly records:
+
+- Validation year: 2023
+- `test_set_used`: false
+- `test_year_loaded`: false
+- Model selection criterion: Validation Average Precision
+- Threshold selection criterion: Best validation F1 threshold
+
+The monitoring page provides validation diagnostics and interactive threshold analysis. It is not a live production monitoring feed and should not be represented as continuous monitoring of deployed models.
+
+The score-generation script also protects existing artifacts against accidental overwriting.
+
+---
+
+## 12. Clustering
+
+Clustering explores structure in the vulnerability feature space without using the KEV target as an input feature. The target may be used afterward to profile cluster composition.
+
+### 12.1 K-Means
+
+Recorded configuration and results:
+
+| Measure | Value |
+|---|---:|
+| Training sample | 20,000 rows |
+| Publication period | 2016–2022 |
+| Random seed | 42 |
+| Transformed features | 162 |
+| Number of clusters | 4 |
+| Inertia | 106,423.91067 |
+| Silhouette score | 0.1987494 |
+| Adjusted Rand Index | -0.001766 |
+| Normalized Mutual Information | 0.0031087 |
+| PCA 2D explained variance | 0.4471236 |
+
+The saved model is:
+
+`models/kmeans_k4.joblib`
+
+The model can assign transformed rows to the nearest saved centroid.
+
+### 12.2 DBSCAN
+
+Recorded configuration and results:
+
+| Measure | Value |
+|---|---:|
+| Epsilon | 1.636 |
+| Minimum samples | 50 |
+| Clusters | 10 |
+| Core points | 14,000 |
+| Noise points | 3,160 |
+| Noise share | 15.8% |
+| Adjusted Rand Index | -0.004200 |
+| Normalized Mutual Information | 0.002621 |
+
+The saved result is:
+
+`models/dbscan_result.npz`
+
+DBSCAN is implemented as a batch clustering analysis. Its saved output contains cluster labels and core-sample indices; it is not a general-purpose prediction model for assigning arbitrary new records.
+
+### 12.3 Interpretation
+
+The recorded ARI and NMI values are close to zero. The clustering results therefore provide limited evidence that these unsupervised clusters align with the KEV target.
+
+Clusters describe similarity in the selected feature space. They do not establish exploitability or security risk.
+
+### 12.4 Clustering reports and figures
 
 - `reports/kmeans_clusters.csv`
 - `reports/kmeans_elbow.csv`
@@ -275,64 +536,164 @@ Clustering reports and figures include:
 - `reports/figures/day3_dbscan_kdistance.png`
 - `reports/figures/day3_dbscan_pca.png`
 
-## Interactive Application
+---
 
-The Streamlit dashboard is launched from `app.py`. The application imports Streamlit and Plotly and uses the project data, preprocessing pipeline, and saved models.
+## 13. Interactive Application
 
-The dashboard is intended to provide interactive access to project analysis, including vulnerability exploration, data insights, model predictions, clustering analysis, and model evaluation.
+The primary application uses a **Next.js frontend** and a **FastAPI backend**.
 
-## Project Structure
+### 13.1 Frontend modules
+
+The frontend contains ten principal pages:
+
+| Page | Purpose |
+|---|---|
+| Dashboard | Project overview and key indicators |
+| Data Insights | Statistical exploration of vulnerability data |
+| Intelligence Timeline | Vulnerability and KEV timeline analysis |
+| ML Prediction | Interactive classifier-based estimates |
+| Model Comparison | Comparison of the six classifiers |
+| Model Evaluation | Recorded evaluation results |
+| Model Monitoring | Validation score and threshold diagnostics |
+| Clustering Lab | K-Means and DBSCAN analysis |
+| Vendor Intelligence | Vendor and product intelligence |
+| Vulnerability Explorer | Search, filter, and inspect CVE records |
+
+### 13.2 Backend
+
+The FastAPI backend provides dataset access, dashboard statistics, vulnerability queries, vendor intelligence, and model predictions.
+
+The API loads the processed datasets and saved preprocessing and classifier artifacts.
+
+### 13.3 Prediction interpretation
+
+The prediction module accepts selected vulnerability characteristics and applies the saved preprocessing pipeline and selected classifier.
+
+The response includes a probability estimate, the selected model's decision threshold, and the resulting classification.
+
+Predictions are research estimates based on the available dataset and model. They should not be treated as proof that a vulnerability is exploited or safe.
+
+---
+
+## 14. Technology Stack
+
+### Data science and machine learning
+
+- Python
+- pandas
+- NumPy
+- SciPy
+- scikit-learn
+- Matplotlib
+- Seaborn
+- PyArrow
+
+### Backend
+
+- FastAPI
+- Uvicorn
+
+### Frontend
+
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- Recharts
+- Framer Motion
+- Lucide React
+- Three.js
+- React Three Fiber
+- React Three Drei
+
+### Data and artifacts
+
+- Parquet datasets
+- Joblib model artifacts
+- NumPy NPZ files
+- JSON metadata
+- CSV reports
+
+---
+
+## 15. Project Structure
+
+The principal project structure is:
 
 ```text
 CyberShield-Intelligence/
+├── api.py
 ├── app.py
-├── cybershield_core.py
 ├── requirements.txt
-├── pytest.ini
 ├── README.md
-├── model_dataset.parquet
-├── preprocessing_summary.json
 ├── data/
 │   ├── raw/
 │   ├── interim/
 │   ├── processed/
+│   │   ├── model_dataset.parquet
+│   │   ├── nvd_kev_dataset.parquet
+│   │   └── validation_scores.npz
 │   └── metadata/
 ├── models/
 │   ├── preprocessor.joblib
 │   ├── knn.joblib
 │   ├── decision_tree.joblib
+│   ├── random_forest.joblib
+│   ├── gradient_boosting.joblib
+│   ├── adaboost.joblib
+│   ├── mlp.joblib
 │   ├── kmeans_k4.joblib
 │   ├── dbscan_result.npz
-│   ├── feature_names.json
 │   └── model_manifest.json
-├── notebooks/
 ├── reports/
 │   ├── figures/
+│   ├── model_comparison_validation.csv
+│   ├── model_benchmark_validation.csv
 │   ├── test_results.csv
-│   ├── classification_reports.txt
-│   ├── kmeans_clusters.csv
-│   └── dbscan_clusters.csv
+│   └── validation_monitoring_metadata.json
 ├── src/
+│   ├── compare_validation_models.py
+│   └── generate_validation_scores.py
+├── notebooks/
+├── tests/
 ├── docs/
-└── tests/
+└── frontend/
+    ├── package.json
+    ├── src/
+    │   ├── app/
+    │   │   ├── api/
+    │   │   ├── dashboard/
+    │   │   ├── data-insights/
+    │   │   ├── intelligence-timeline/
+    │   │   ├── ml-prediction/
+    │   │   ├── model-comparison/
+    │   │   ├── model-evaluation/
+    │   │   ├── model-monitoring/
+    │   │   ├── clustering-lab/
+    │   │   ├── vendor-intelligence/
+    │   │   └── vulnerability-explorer/
+    │   └── components/
+    └── ...
 ```
 
-Some generated or intermediate files may be omitted from version control depending on repository configuration.
+Some generated, intermediate, or large data files may be omitted from version control depending on repository configuration. The tree above highlights principal components rather than every repository file.
 
-## Installation
+**Dataset availability:** `model_dataset.parquet` is tracked in Git. `nvd_kev_dataset.parquet` is generated locally and excluded by `.gitignore`. `validation_scores.npz` is currently untracked but is permitted by `.gitignore`; stage and commit it if it should be included in the repository.
 
-### 1. Clone the repository
+---
 
-```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+## 16. Installation
+
+### 16.1 Clone the repository
+
+```powershell
+git clone https://github.com/Muhammad-Adeel-Azhar/CyberShield-Intelligence.git
 cd CyberShield-Intelligence
 ```
 
-Replace `<YOUR_GITHUB_REPOSITORY_URL>` with the actual GitHub repository URL.
+### 16.2 Create a Python virtual environment
 
-### 2. Create and activate a virtual environment
-
-**Windows PowerShell**
+Windows PowerShell:
 
 ```powershell
 python -m venv .venv
@@ -341,43 +702,120 @@ python -m venv .venv
 
 If PowerShell blocks activation, use the Python executable inside `.venv` directly or follow your institution's approved PowerShell policy.
 
-### 3. Install dependencies
+### 16.3 Install Python dependencies
 
 ```powershell
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-pip install streamlit plotly
 ```
 
-The final two packages are required by the current `app.py` imports. They should also be added to `requirements.txt` so a fresh installation can be reproduced with one command.
-
-### 4. Check the Python and scikit-learn versions
-
-The saved model manifest records:
-
-- Python: `3.15.2`
-- scikit-learn: `1.9.1`
-- NumPy: `2.5.5`
-- pandas: `3.1.1`
-- SciPy: `1.18.1`
-
-The manifest advises loading the saved models with the same scikit-learn version. Reproducing the original environment may require matching the recorded package versions.
-
-## Running the Application
-
-From the project root, with the virtual environment activated:
+### 16.4 Install frontend dependencies
 
 ```powershell
-streamlit run app.py
+cd frontend
+npm install
 ```
 
-Streamlit will display a local address in the terminal and open the dashboard in a browser.
+Return to the repository root when needed:
 
-Run the command from the repository root so that relative paths to datasets, reports, and model files resolve correctly.
+```powershell
+cd ..
+```
 
-## Testing
+### 16.5 Environment compatibility
 
-The project includes automated tests in the `tests/` directory.
+The recorded development environment includes:
+
+| Package | Recorded version |
+|---|---:|
+| Python | 3.15.2 |
+| scikit-learn | 1.9.1 |
+| NumPy | 2.5.5 |
+| pandas | 3.1.1 |
+| SciPy | 1.18.1 |
+| FastAPI | 0.165.0 |
+| Uvicorn | 0.54.0 |
+
+Serialized scikit-learn models may require compatible package versions. The model manifest should be consulted when reproducing the saved artifacts.
+
+---
+
+## 17. Running the Application
+
+Run the backend and frontend in separate terminal windows.
+
+### 17.1 Start the FastAPI backend
+
+From the project root, with the Python virtual environment activated:
+
+```powershell
+uvicorn api:app --reload --host 127.0.0.1 --port 8000
+```
+
+The backend is available at:
+
+`http://127.0.0.1:8000`
+
+FastAPI interactive documentation:
+
+`http://127.0.0.1:8000/docs`
+
+### 17.2 Start the Next.js frontend
+
+Open a second terminal:
+
+```powershell
+cd frontend
+npm run dev
+```
+
+The frontend is available at:
+
+`http://localhost:3000`
+
+Keep both services running while using the application.
+
+### 17.3 Production build
+
+From the frontend directory:
+
+```powershell
+npm run build
+```
+
+To run the built frontend:
+
+```powershell
+npm run start
+```
+
+The backend must also be running for features that require API access.
+
+---
+
+## 18. API Reference
+
+The FastAPI backend exposes the following principal endpoints:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/health` | Backend health check |
+| GET | `/api/dashboard/overview` | Dashboard statistics and trends |
+| GET | `/api/vendors/overview` | Vendor and product intelligence |
+| GET | `/api/vulnerabilities` | Search and filter vulnerability records |
+| GET | `/api/vulnerabilities/{cve_id}` | Retrieve a CVE record |
+| GET | `/api/prediction/options` | Retrieve prediction model options |
+| POST | `/api/prediction/predict` | Generate a model-based estimate |
+
+Interactive endpoint documentation is available at:
+
+`http://127.0.0.1:8000/docs`
+
+---
+
+## 19. Testing and Build Verification
+
+The repository includes automated tests in the `tests/` directory.
 
 Run the test suite from the project root:
 
@@ -385,54 +823,78 @@ Run the test suite from the project root:
 pytest
 ```
 
-The project test run recorded during final QA:
+A previously recorded project test run reported:
 
 ```text
 32 passed
 ```
 
-The recorded run completed in 13.60 seconds. Re-run the tests after changing code, dependencies, data-loading logic, or model artifacts.
+The recorded run completed in 13.60 seconds. This is a historical result; run the tests again after modifying code, dependencies, data-loading logic, or model artifacts.
 
-## Limitations
+The Next.js production build can be checked from the frontend directory:
+
+```powershell
+npm run build
+```
+
+A previously recorded build completed compilation, TypeScript checks, and static page generation successfully. Re-run it after frontend changes.
+
+---
+
+## 20. Limitations
 
 - **Snapshot labels:** `is_kev` represents membership in a dated KEV catalog snapshot, not a complete record of every vulnerability ever exploited.
-- **Label maturity:** recent vulnerabilities labelled `0` may be added to KEV in a later catalog update.
-- **Class imbalance:** fewer than 0.5% of records in the model dataset are KEV positives. Accuracy can therefore look high even when a model misses all positive records.
-- **Low precision:** the evaluated tuned-threshold models produce many false-positive flags relative to true positives.
+- **Label maturity:** Recent vulnerabilities labelled `0` may be added to KEV in a later catalog update.
+- **Class imbalance:** Fewer than 0.5% of records in the model dataset are KEV positives. Accuracy can therefore look high even when a model misses positive records.
+- **Low precision:** The recorded tuned-threshold test results produce many false-positive flags relative to true positives.
 - **Temporal and metadata effects:** NVD records can be updated after initial publication. Results are based on the collected metadata snapshot and should not be interpreted as a live prospective forecast.
-- **Clustering interpretation:** clusters describe similarity in the selected feature space; they do not establish exploitability or security risk by themselves.
-- **DBSCAN inference:** the saved DBSCAN output is a batch clustering result and does not provide native prediction for arbitrary new records.
-- **Environment compatibility:** serialized scikit-learn models may require compatible package versions.
+- **Historical test access:** The 2024 test set has been accessed in recorded historical comparisons. Its use must be described accurately.
+- **Validation monitoring scope:** The monitoring artifact is based on 2023 validation scores. It is not a live production monitoring feed.
+- **Clustering interpretation:** Clusters describe similarity in the selected feature space; they do not establish exploitability or security risk.
+- **DBSCAN inference:** The saved DBSCAN output is a batch clustering result and does not provide native prediction for arbitrary new records.
+- **Environment compatibility:** Serialized scikit-learn models may require compatible package versions.
+- **Research prototype:** The application is intended for academic research and exploration, not operational security decisions.
 
-## Future Improvements
+---
 
-- Evaluate additional models and carefully compare them using time-aware validation.
+## 21. Future Improvements
+
+- Evaluate additional models using carefully controlled time-aware validation.
 - Improve minority-class detection while measuring the false-positive burden.
 - Re-evaluate labels after a defined KEV maturity window.
-- Add model monitoring and periodic evaluation on newer snapshots.
+- Introduce periodic evaluation using appropriately matured future snapshots.
 - Improve explanations for individual predictions and cluster characteristics.
 - Add reproducible environment locking and automated data-refresh checks.
-- Expand documentation with final application screenshots and a deployment guide.
+- Expand automated integration and API tests.
+- Prepare a deployment guide and final application documentation.
 
-## Team Contributions
+---
 
-Update this section with the actual names and work completed by each team member before submission.
+## 22. Team Contributions
+
 
 | Team member | Contribution |
 |---|---|
-| Member 1 — `[Name]` | Data collection, dataset integration, cleaning, and validation |
-| Member 2 — `[Name]` | EDA, feature engineering, classification models, and evaluation |
-| Member 3 — `[Name]` | Clustering, dashboard development, integration, and testing |
+| Member 1 — Muhammad Adeel Azhar | Data collection, dataset integration, cleaning, and validation |
+| Member 2 — Mueez ul Hassan Bukhari | EDA, feature engineering, classification models, and evaluation |
+| Member 3 — Muhammad Noor Sheriyar | Clustering, dashboard development, integration, and testing |
 | All members | Project planning, review, documentation, presentation, and viva preparation |
 
-## References
+
+
+## 23. References
 
 1. National Vulnerability Database (NVD): https://nvd.nist.gov/
 2. NVD API documentation: https://nvd.nist.gov/developers/vulnerabilities
 3. CISA Known Exploited Vulnerabilities Catalog: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
 4. CISA KEV JSON feed: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
 5. scikit-learn documentation: https://scikit-learn.org/stable/
-6. Streamlit documentation: https://docs.streamlit.io/
-7. Plotly Python documentation: https://plotly.com/python/
+6. FastAPI documentation: https://fastapi.tiangolo.com/
+7. Next.js documentation: https://nextjs.org/docs
+8. React documentation: https://react.dev/
+9. Tailwind CSS documentation: https://tailwindcss.com/docs
+10. Recharts documentation: https://recharts.org/
 
 ---
+
+**CyberShield Intelligence · Academic research prototype · NVD and CISA KEV data**

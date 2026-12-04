@@ -1,0 +1,7 @@
+﻿model,benchmark_records,timed_runs,prediction_seconds_median,prediction_ms_per_record,disk_size_mb,memory_increment_mb,memory_measurement
+kNN,200,3,0.7923,3.9614,1.903,145.45,process RSS increment after loading
+Decision Tree,200,3,0.0002,0.0009,0.028,126.80,process RSS increment after loading
+Random Forest,200,3,0.0092,0.0462,2.001,133.28,process RSS increment after loading
+Gradient Boosting,200,3,0.0005,0.0027,0.100,129.85,process RSS increment after loading
+AdaBoost,200,3,0.0160,0.0801,0.062,129.34,process RSS increment after loading
+MLP,200,3,0.0005,0.0025,0.295,120.39,process RSS increment after loading

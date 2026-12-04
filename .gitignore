@@ -24,6 +24,7 @@ data/processed/*
 !data/processed/.gitkeep
 !data/processed/model_dataset.parquet
 !data/processed/test_scores.npz
+!data/processed/validation_scores.npz
 
 # Frontend generated files
 frontend/node_modules/
@@ -38,7 +39,9 @@ frontend/build/
 .DS_Store
 Thumbs.db
 
+
 # Local backups and temporary files
+/backups/
 /app_backup.py
 /app_backup_before_vendor.py
 /app_before_explainability.py

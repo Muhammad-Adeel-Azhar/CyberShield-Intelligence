@@ -18,6 +18,8 @@ FILES = {
     "MLP": "mlp_validation_grid.csv",
 }
 
+BENCHMARK_FILE = REPORTS / "model_benchmark_validation.csv"
+
 METRICS = {
     "accuracy",
     "precision_at_0.5",
@@ -36,6 +38,68 @@ METRICS = {
     "leaves",
 }
 
+
+def load_benchmark():
+    if not BENCHMARK_FILE.exists():
+        raise FileNotFoundError(
+            f"Missing benchmark report: {BENCHMARK_FILE}"
+        )
+
+    benchmark = pd.read_csv(BENCHMARK_FILE)
+
+    required = {
+        "model",
+        "benchmark_records",
+        "timed_runs",
+        "prediction_seconds_median",
+        "prediction_ms_per_record",
+        "disk_size_mb",
+        "memory_increment_mb",
+        "memory_measurement",
+    }
+
+    missing = required - set(benchmark.columns)
+
+    if missing:
+        raise ValueError(
+            "Benchmark report is missing columns: "
+            + ", ".join(sorted(missing))
+        )
+
+    if benchmark["model"].duplicated().any():
+        raise ValueError("Duplicate model names in benchmark report.")
+
+    expected = set(FILES)
+    actual = set(benchmark["model"])
+
+    if actual != expected:
+        raise ValueError(
+            f"Benchmark model mismatch. Missing: {sorted(expected - actual)}; "
+            f"unexpected: {sorted(actual - expected)}"
+        )
+
+    numeric_columns = [
+        "benchmark_records",
+        "timed_runs",
+        "prediction_seconds_median",
+        "prediction_ms_per_record",
+        "disk_size_mb",
+        "memory_increment_mb",
+    ]
+
+    for column in numeric_columns:
+        benchmark[column] = pd.to_numeric(
+            benchmark[column], errors="coerce"
+        )
+
+    if benchmark[numeric_columns].isna().any().any():
+        raise ValueError(
+            "Benchmark report contains missing or invalid numeric values."
+        )
+
+    return benchmark
+
+
 def main():
     print("1. Reading validation reports...")
 
@@ -49,8 +113,22 @@ def main():
 
         df = pd.read_csv(path)
 
-        if df.empty or "avg_precision" not in df.columns:
-            raise ValueError(f"Invalid validation report: {filename}")
+        required_metrics = {
+            "avg_precision",
+            "roc_auc",
+            "best_f1",
+            "best_f1_threshold",
+            "best_f1_precision",
+            "best_f1_recall",
+        }
+
+        missing = required_metrics - set(df.columns)
+
+        if df.empty or missing:
+            raise ValueError(
+                f"Invalid validation report: {filename}. "
+                f"Missing columns: {sorted(missing)}"
+            )
 
         # Select the configuration with the highest validation AP.
         best = df.loc[df["avg_precision"].idxmax()]
@@ -77,6 +155,8 @@ def main():
         })
 
     comparison = pd.DataFrame(selected_rows)
+
+    # Preserve validation AP as the primary ranking criterion.
     comparison = comparison.sort_values(
         "avg_precision", ascending=False
     ).reset_index(drop=True)
@@ -85,7 +165,22 @@ def main():
         0, "validation_rank", range(1, len(comparison) + 1)
     )
 
-    print("\n2. Validation model comparison...")
+    print("\n2. Loading measured benchmark results...")
+    benchmark = load_benchmark()
+
+    comparison = comparison.merge(
+        benchmark,
+        on="model",
+        how="left",
+        validate="one_to_one",
+    )
+
+    if comparison["prediction_ms_per_record"].isna().any():
+        raise ValueError(
+            "At least one model has no matching benchmark measurement."
+        )
+
+    print("\n3. Validation and benchmark comparison...")
     print(comparison.to_string(index=False))
 
     REPORTS.mkdir(exist_ok=True)
@@ -94,7 +189,7 @@ def main():
     output_csv = REPORTS / "model_comparison_validation.csv"
     comparison.to_csv(output_csv, index=False)
 
-    print("\n3. Creating comparison chart...")
+    print("\n4. Creating validation AP comparison chart...")
 
     plt.figure(figsize=(10, 6))
     plt.bar(
@@ -114,8 +209,14 @@ def main():
     print("\nCompleted successfully.")
     print("CSV:", output_csv)
     print("Chart:", output_plot)
-    print("\nNote: kNN and Decision Tree training times are unavailable "
-          "in their validation reports; they are left blank.")
+    print(
+        "\nNote: kNN and Decision Tree training times remain unavailable "
+        "in their validation reports and are not estimated."
+    )
+    print(
+        "Benchmark measurements are from the recorded 200-record "
+        "validation benchmark."
+    )
 
 
 if __name__ == "__main__":

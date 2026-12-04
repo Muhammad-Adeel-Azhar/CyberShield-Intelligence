@@ -1,5 +1,6 @@
 {
-  "built_at_utc": "2026-11-20T12:18:44.792279+00:00",
+  "built_at_utc": "2026-11-30T17:27:35.639481+00:00",
+  "purpose": "Inventory and checksum update only; no model training or evaluation.",
   "versions": {
     "python": "3.15.2",
     "scikit_learn": "1.9.1",
@@ -7,45 +8,90 @@
     "pandas": "3.1.1",
     "scipy": "1.18.1"
   },
-  "note": "Load with the same scikit-learn version. Inputs are the 162 columns made by preprocessor.joblib.",
+  "note": "Load models with compatible library versions. Classifier inputs are the 162 transformed features produced by preprocessor.joblib. See the individual tuning metadata files for model-selection details.",
+  "data_protocol": {
+    "training_period": "2016-2022",
+    "validation_period": "2023",
+    "test_period": "2024",
+    "model_selection_rule": "Validation average precision",
+    "threshold_selection_rule": "Best F1 on validation data",
+    "2025_onward": "Reserved because KEV labels are still maturing.",
+    "current_update_test_data_accessed": false,
+    "historical_test_data_access": "The previous manifest records Decision Tree score comparison and kNN score/decision comparison on 2024 test rows. These historical checks are retained below. Do not describe the 2024 test set as never accessed."
+  },
   "files": [
     {
       "file": "decision_tree.joblib",
       "what": "Decision Tree (tuned)",
-      "how_to_use": "predict_proba(X)[:, 1] on the 162 preprocessed columns as float32; decision threshold 0.91167 (validation-tuned) or predict()",
-      "size_mb": 0.03,
+      "how_to_use": "predict_proba(X)[:, 1] on the 162 preprocessed columns. Validation decision threshold 0.911673009396000.",
+      "size_mb": 0.0292,
       "sha256": "08c002800b5866f4031031f43b67b721dbae8a438b1fe270c2bdb8039a179b11"
     },
     {
       "file": "knn.joblib",
       "what": "kNN (tuned, stores the training rows)",
-      "how_to_use": "predict_proba(X)[:, 1] on the 162 preprocessed columns (sparse is fine); decision threshold 0.04110 (validation-tuned)",
-      "size_mb": 2.0,
+      "how_to_use": "predict_proba(X)[:, 1] on the 162 preprocessed columns. Validation decision threshold 0.041100997477770.",
+      "size_mb": 1.995,
       "sha256": "ee2c3400724e173f3a657ca3cf7b484102a0e588f90b5cc8e24e4e4228058fca"
     },
     {
+      "file": "random_forest.joblib",
+      "what": "Random Forest (tuned; validation AP selected)",
+      "how_to_use": "predict_proba(X)[:, 1]. Selected configuration: {\"accuracy\": 0.70023, \"avg_precision\": 0.0289, \"best_f1\": 0.0704, \"best_f1_precision\": 0.0487, \"best_f1_recall\": 0.1265, \"best_f1_threshold\": 0.69458, \"class_weight\": \"balanced_subsample\", \"f1_at_0.5\": 0.0266, \"max_depth\": 12, \"min_samples_leaf\": 10, \"n_estimators\": 100, \"precision_at_0.5\": 0.0136, \"recall_at_0.5\": 0.7108, \"roc_auc\": 0.7745, \"train_avg_precision\": 0.07277, \"train_seconds\": 11.28}",
+      "size_mb": 2.0978,
+      "sha256": "575b69215810256cb9512608980621a28ba75e4ff9a8942c81a015804b56b654"
+    },
+    {
+      "file": "gradient_boosting.joblib",
+      "what": "Gradient Boosting (tuned; validation AP selected)",
+      "how_to_use": "predict_proba(X)[:, 1]. Selected configuration: {\"accuracy\": 0.69936, \"avg_precision\": 0.0248, \"best_f1\": 0.0668, \"best_f1_precision\": 0.0454, \"best_f1_recall\": 0.1265, \"best_f1_threshold\": 0.75089, \"class_weighting\": \"balanced sample weights\", \"f1_at_0.5\": 0.0259, \"learning_rate\": 0.1, \"max_depth\": 3, \"min_samples_leaf\": 50, \"n_estimators\": 80, \"precision_at_0.5\": 0.0132, \"recall_at_0.5\": 0.6928, \"roc_auc\": 0.7773, \"train_avg_precision\": 0.04325, \"train_seconds\": 2.41}",
+      "size_mb": 0.1049,
+      "sha256": "87a664a81d7af30b98da46f98317b64a25b660a2a1d7bb9031b932f7d6a01bff"
+    },
+    {
+      "file": "adaboost.joblib",
+      "what": "AdaBoost (tuned; validation AP selected)",
+      "how_to_use": "predict_proba(X)[:, 1]. Selected configuration: {\"accuracy\": 0.70855, \"avg_precision\": 0.0213, \"best_f1\": 0.059, \"best_f1_precision\": 0.0367, \"best_f1_recall\": 0.1506, \"best_f1_threshold\": 0.56845, \"class_weighting\": \"balanced sample weights\", \"f1_at_0.5\": 0.0237, \"learning_rate\": 1.0, \"min_samples_leaf\": 20, \"n_estimators\": 100, \"precision_at_0.5\": 0.0121, \"recall_at_0.5\": 0.6145, \"roc_auc\": 0.7554, \"train_avg_precision\": 0.02719, \"train_seconds\": 7.59, \"weak_tree_depth\": 1}",
+      "size_mb": 0.0654,
+      "sha256": "075b86c059dc7aac879240f974f0d49dec5be900fdb7a4a3eba9046addd17e23"
+    },
+    {
+      "file": "mlp.joblib",
+      "what": "MLP classifier (saved model)",
+      "how_to_use": "predict_proba(X)[:, 1]. Recorded training configuration and validation metrics: {\"accuracy\": 0.85771, \"alpha\": 0.001, \"avg_precision\": 0.0218, \"best_f1\": 0.0688, \"best_f1_precision\": 0.0613, \"best_f1_recall\": 0.0783, \"best_f1_threshold\": 0.90978, \"f1_at_0.5\": 0.0357, \"hidden_layer_sizes\": [64, 32], \"iterations\": 15, \"precision_at_0.5\": 0.0186, \"recall_at_0.5\": 0.4578, \"roc_auc\": 0.7533, \"train_avg_precision\": 0.0763, \"train_seconds\": 9.9}",
+      "size_mb": 0.3094,
+      "sha256": "fbce9e6b40253a4ddec126af55f70da20ce207d7720f6b3093317d2b03722609"
+    },
+    {
       "file": "kmeans_k4.joblib",
-      "what": "K-Means, k=4 (fitted on the 20,000-row training sample)",
-      "how_to_use": "predict(X) assigns new preprocessed rows to the nearest of the saved centroids",
-      "size_mb": 0.09,
+      "what": "K-Means, k=4 (training sample)",
+      "how_to_use": "predict(X) assigns preprocessed rows to saved centroids.",
+      "size_mb": 0.0859,
       "sha256": "7fcb28df199919dac03b4683613664a25c9accc82aeb469eb0375b12474e092c"
     },
     {
       "file": "dbscan_result.npz",
-      "what": "DBSCAN result (eps=1.636, min_samples=50) on the same sample",
-      "how_to_use": "np.load(...): cve_id, labels (-1 = noise), core_sample_indices",
-      "size_mb": 0.11,
+      "what": "DBSCAN clustering result",
+      "how_to_use": "Load with numpy.load; contains CVE IDs, labels, and core indices.",
+      "size_mb": 0.1149,
       "sha256": "3ed29314d1452ba3191e430b2fb9e933670e8e3524453ebe5c3f9f120adb7a35"
     },
     {
       "file": "preprocessor.joblib",
-      "what": "Preprocessing pipeline (Day 2, fitted on 2016-2022)",
-      "how_to_use": "transform(df[numeric + categorical columns]) gives the 162 model input columns",
-      "size_mb": 0.02,
+      "what": "Preprocessing pipeline (Day 2)",
+      "how_to_use": "transform the required numeric and categorical input columns.",
+      "size_mb": 0.0188,
       "sha256": "a55a7ad62743a5eba37904e797c6d393f4e450a1ed8c1ae7c178c2a65fae4373"
+    },
+    {
+      "file": "feature_names.json",
+      "what": "Ordered model feature names",
+      "how_to_use": "Defines the 162 transformed model input features.",
+      "size_mb": 0.0051,
+      "sha256": "e6acfbaf6251741fa1801332e02a5620a08f7eb27551be1922376d96fd35f37d"
     }
   ],
-  "checks": [
+  "historical_checks_preserved": [
     {
       "check": "Decision Tree: reloaded model gives the same test scores as the evaluation run",
       "passed": true,
@@ -66,5 +112,6 @@
       "passed": true,
       "detail": "now (10, 3160, 14000), saved (10, 3160, 14000)"
     }
-  ]
+  ],
+  "checks_scope_note": "Historical checks are retained as recorded in the previous manifest. They are not newly performed by this inventory script."
 }
