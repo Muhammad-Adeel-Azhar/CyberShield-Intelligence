@@ -712,10 +712,17 @@ CyberShield-Intelligence/
 
 Some generated, intermediate, or large data files may be omitted from version control depending on repository configuration. The tree above highlights principal components rather than every repository file.
 
-**Dataset availability:** `model_dataset.parquet` is tracked in Git. `nvd_kev_dataset.parquet` is generated locally and excluded by `.gitignore`. `validation_scores.npz` is currently untracked but is permitted by `.gitignore`; stage and commit it if it should be included in the repository.
+**Dataset availability:** `model_dataset.parquet` is tracked in Git. `nvd_kev_dataset.parquet` is generated locally and excluded by `.gitignore`. `validation_scores.npz` is tracked in Git and is included as the validation-only monitoring artifact.
 
 ---
 
+**Additional six-model historical evaluation files:**
+- `src/evaluate_six_models.py` — generates the 2024 historical test evaluation.
+- `reports/test_evaluation_six_models.json` — structured evaluation results.
+- `reports/test_ranking_six_models.csv` — model ranking.
+- `reports/test_results_six_models.csv` — per-model evaluation metrics.
+
+The generated `data/processed/test_scores_six_models.npz` file is kept locally and excluded from Git by `.gitignore`.
 ## 16. Installation
 
 ### 16.1 Clone the repository
