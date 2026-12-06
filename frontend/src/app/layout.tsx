@@ -1,4 +1,4 @@
-
+import SplashScreen from "@/components/SplashScreen";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
@@ -27,7 +27,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <SplashScreen>{children}</SplashScreen>
+      </body>
     </html>
   );
 }
